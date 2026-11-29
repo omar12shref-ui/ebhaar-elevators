@@ -586,19 +586,24 @@ button:not(.justify-between) { text-justify: center; justify-content: center !im
   let cfg = null; try { cfg = JSON.parse(L.get(CFG_K) || 'null'); } catch (e) { }
   if (EMBED.url && EMBED.key) cfg = EMBED;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const css = 'position:fixed;inset:0;z-index:99999;background:#f5f1ea;display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit;direction:rtl';
+  const css = 'position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#102a47 0%,#1e3a5f 55%,#2b5380 100%);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit;direction:rtl;overflow:auto';
   function overlay(html) {
     let o = document.getElementById('ebhaarGate'); if (!o) { o = document.createElement('div'); o.id = 'ebhaarGate'; o.style.cssText = css; document.body.appendChild(o); }
-    o.innerHTML = '<div style="background:#fff;border:1px solid #d6d3d1;border-radius:18px;max-width:380px;width:100%;padding:24px;box-shadow:0 10px 40px rgba(0,0,0,.12)">' + html + '</div>'; return o;
+    o.innerHTML = '<div style="width:100%;max-width:400px;margin:auto"><div style="background:#fff;border-radius:22px;padding:28px 24px 22px;box-shadow:0 30px 70px -20px rgba(0,0,0,.55)">' + html + '</div><p style="text-align:center;color:rgba(255,255,255,.65);font-size:11px;margin:14px 0 0">© إبهار للمصاعد — جميع الحقوق محفوظة</p></div>'; return o;
   }
-  const inp = 'width:100%;padding:10px;border:1px solid #a8a29e;border-radius:12px;margin:4px 0 12px;font-size:14px;box-sizing:border-box;direction:ltr;text-align:left';
-  const btn = 'width:100%;padding:11px;background:#1e3a5f;color:#fff;border:0;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer';
-  const title = t => '<h2 style="font-size:18px;font-weight:800;margin:0 0 4px;color:#1c1917">إدارة تركيبات المصاعد</h2><p style="margin:0 0 16px;font-size:12px;color:#57534e">' + t + '</p>';
+  const inp = 'width:100%;padding:12px 12px;border:1px solid #d6d3d1;border-radius:12px;margin:5px 0 14px;font-size:14px;box-sizing:border-box;direction:ltr;text-align:left;background:#fafaf9;outline:none';
+  const btn = 'width:100%;padding:13px;background:#1e3a5f;color:#fff;border:0;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer';
+  const lnk = 'background:none;border:0;color:#1e3a5f;font-size:13px;font-weight:700;cursor:pointer;padding:6px;text-decoration:underline';
+  const lbl = 'font-size:12px;font-weight:800;color:#44403c';
+  const title = t => '<div style="text-align:center;margin-bottom:18px"><div style="width:58px;height:58px;border-radius:16px;background:#1e3a5f;margin:0 auto 12px;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e8b84a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18"/><path d="M8 11l-1.5-2L5 11M16 9l1.5 2L19 9" transform="translate(1 0)"/></svg></div><h2 style="font-size:19px;font-weight:900;margin:0;color:#1c1917">إبهار للمصاعد</h2><p style="margin:2px 0 0;font-size:12px;color:#78716c">إدارة تركيبات المصاعد</p>' + (t ? '<p style="margin:14px 0 0;font-size:14px;font-weight:800;color:#1e3a5f">' + t + '</p>' : '') + '</div>';
+  const pwField = (id, label, ac) => '<label style="' + lbl + '">' + label + '</label><div style="position:relative"><input id="' + id + '" type="password" style="' + inp + ';padding-left:44px" autocomplete="' + (ac || 'current-password') + '"><button type="button" data-eye="' + id + '" aria-label="إظهار كلمة السر" style="position:absolute;left:6px;top:9px;width:34px;height:34px;border:0;background:none;cursor:pointer;color:#78716c;font-size:16px">👁</button></div>';
+  const wireEyes = () => document.querySelectorAll('#ebhaarGate [data-eye]').forEach(b => { b.onclick = () => { const i = document.getElementById(b.getAttribute('data-eye')); i.type = i.type === 'password' ? 'text' : 'password'; }; });
+  const alertBox = (m, ok) => m ? '<div style="background:' + (ok ? '#ecfdf5' : '#fef2f2') + ';color:' + (ok ? '#047857' : '#b91c1c') + ';border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.7;margin-bottom:12px">' + esc(m) + '</div>' : '';
 
   // ---------- شاشة الإعداد (مرة واحدة لكل جهاز) ----------
   if (!cfg || !cfg.url || !cfg.key) {
     if (/[?&]setup\b/.test(location.search)) {
-      overlay(title('ربط النظام بالسيرفر (مرة واحدة)') + '<label style="font-size:12px;font-weight:700">رابط المشروع (Project URL)</label><input id="cfgUrl" style="' + inp + '" placeholder="https://xxxx.supabase.co"><label style="font-size:12px;font-weight:700">المفتاح العام (anon public key)</label><input id="cfgKey" style="' + inp + '"><button id="cfgGo" style="' + btn + '">حفظ</button>');
+      overlay(title('ربط النظام بالسيرفر') + '<label style="font-size:12px;font-weight:700">رابط المشروع (Project URL)</label><input id="cfgUrl" style="' + inp + '" placeholder="https://xxxx.supabase.co"><label style="font-size:12px;font-weight:700">المفتاح العام (anon public key)</label><input id="cfgKey" style="' + inp + '"><button id="cfgGo" style="' + btn + '">حفظ</button>');
       document.getElementById('cfgGo').onclick = () => { const u = document.getElementById('cfgUrl').value.trim().replace(/\/+$/, ''), k = document.getElementById('cfgKey').value.trim(); if (!/^https:\/\//.test(u) && !/^http:\/\/(localhost|127\.)/.test(u) || !k) return alert('أدخل الرابط والمفتاح'); L.set(CFG_K, JSON.stringify({ url: u, key: k })); location.href = location.pathname; };
       window.EBHAAR_CLOUD = { blocked: true };
     }
@@ -628,25 +633,81 @@ button:not(.justify-between) { text-justify: center; justify-content: center !im
   C.verifyPassword = function (pw) { if (!C.user || !C.user.email || !pw) return false; const r = xhr('POST', '/auth/v1/token?grant_type=password', { email: C.user.email, password: pw }); return r.status === 200 && !!(r.json && r.json.access_token); };
   C.logout = function () { const go = () => { clearAll(); location.reload(); }; if (C.pending != null || C.inflight) { if (!confirm('يوجد تعديل لم يُرسل بعد للسيرفر. الخروج الآن سيفقده. هل تخرج؟')) return; } go(); };
 
-  function loginGate(msg) {
+  function loginGate(msg, okMsg) {
     C.blocked = true;
-    overlay(title('تسجيل الدخول') + (msg ? '<div style="background:#fef2f2;color:#b91c1c;border-radius:10px;padding:8px;font-size:12px;margin-bottom:10px">' + esc(msg) + '</div>' : '') +
-      '<label style="font-size:12px;font-weight:700">البريد الإلكتروني</label><input id="lgE" type="email" style="' + inp + '" autocomplete="username"><label style="font-size:12px;font-weight:700">كلمة السر</label><input id="lgP" type="password" style="' + inp + '" autocomplete="current-password"><button id="lgGo" style="' + btn + '">دخول</button>');
+    overlay(title('تسجيل الدخول') + alertBox(msg) + alertBox(okMsg, true) +
+      '<label style="' + lbl + '">البريد الإلكتروني</label><input id="lgE" type="email" style="' + inp + '" autocomplete="username">' + pwField('lgP', 'كلمة السر') +
+      '<button id="lgGo" style="' + btn + '">دخول</button><div style="text-align:center;margin-top:10px"><button id="lgForgot" type="button" style="' + lnk + '">نسيت كلمة السر؟</button></div>');
+    wireEyes();
     const go = () => {
       const e = document.getElementById('lgE').value.trim(), p = document.getElementById('lgP').value;
-      const r = xhr('POST', '/auth/v1/token?grant_type=password', { email: e, password: p });
-      if (r.status === 200 && r.json && r.json.access_token) { clearAll(); putSes(r.json); location.reload(); }
-      else loginGate(r.status === 0 ? 'تعذّر الاتصال بالسيرفر — تحقق من الإنترنت' : 'البريد أو كلمة السر غير صحيحة');
+      if (!e || !p) return loginGate('أدخل البريد الإلكتروني وكلمة السر.');
+      const B = document.getElementById('lgGo'); B.disabled = true; B.textContent = 'جارٍ الدخول…';
+      setTimeout(() => {
+        const r = xhr('POST', '/auth/v1/token?grant_type=password', { email: e, password: p });
+        if (r.status === 200 && r.json && r.json.access_token) { clearAll(); putSes(r.json); location.reload(); }
+        else loginGate(r.status === 0 ? 'تعذّر الاتصال بالسيرفر — تحقق من الإنترنت.' : 'البريد الإلكتروني أو كلمة السر غير صحيحة.');
+      }, 30);
     };
-    document.getElementById('lgGo').onclick = go; document.getElementById('lgP').onkeydown = ev => { if (ev.key === 'Enter') go(); };
+    document.getElementById('lgGo').onclick = go; document.getElementById('lgP').onkeydown = ev => { if (ev.key === 'Enter') go(); }; document.getElementById('lgE').onkeydown = ev => { if (ev.key === 'Enter') document.getElementById('lgP').focus(); };
+    document.getElementById('lgForgot').onclick = () => forgotGate(document.getElementById('lgE').value.trim());
+  }
+  function forgotGate(email, msg, okMsg) {
+    C.blocked = true;
+    overlay(title('استعادة كلمة السر') + alertBox(msg) + alertBox(okMsg, true) +
+      '<p style="font-size:12px;color:#57534e;line-height:1.8;margin:0 0 12px">اكتب بريدك الإلكتروني المسجّل وسنرسل إليك رابطًا لتعيين كلمة سر جديدة.</p>' +
+      '<label style="' + lbl + '">البريد الإلكتروني</label><input id="fgE" type="email" style="' + inp + '" autocomplete="username" value="' + esc(email || '') + '">' +
+      '<button id="fgGo" style="' + btn + '">إرسال رابط الاستعادة</button><div style="text-align:center;margin-top:10px"><button id="fgBack" type="button" style="' + lnk + '">العودة لتسجيل الدخول</button></div>');
+    document.getElementById('fgBack').onclick = () => loginGate();
+    const go = () => {
+      const e = document.getElementById('fgE').value.trim();
+      if (!/^\S+@\S+\.\S+$/.test(e)) return forgotGate(e, 'اكتب بريدًا إلكترونيًا صحيحًا.');
+      const B = document.getElementById('fgGo'); B.disabled = true; B.textContent = 'جارٍ الإرسال…';
+      setTimeout(() => {
+        const r = xhr('POST', '/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email: e });
+        if (r.status === 0) return forgotGate(e, 'تعذّر الاتصال بالسيرفر — تحقق من الإنترنت.');
+        if (r.status === 429) return forgotGate(e, 'تم طلب رابط مؤخرًا. انتظر بضع دقائق ثم أعد المحاولة.');
+        if (r.status >= 400) return forgotGate(e, 'تعذّر إرسال الرابط الآن. حاول لاحقًا أو تواصل مع مدير النظام.');
+        forgotGate(e, '', 'إذا كان البريد مسجّلًا لدينا فقد أُرسل إليه رابط الاستعادة. افتح الرسالة (وراجع البريد غير الهام) واضغط على الرابط.');
+      }, 30);
+    };
+    document.getElementById('fgGo').onclick = go; document.getElementById('fgE').onkeydown = ev => { if (ev.key === 'Enter') go(); };
+  }
+  function recoveryGate(hash) {
+    C.blocked = true;
+    const P = {}; hash.replace(/^#/, '').split('&').forEach(kv => { const i = kv.indexOf('='); if (i > 0) P[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
+    const clean = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } };
+    if (!P.access_token) { clean(); return loginGate('انتهت صلاحية رابط الاستعادة أو أنه غير صالح. اطلب رابطًا جديدًا.'); }
+    const show = msg => {
+      overlay(title('تعيين كلمة سر جديدة') + alertBox(msg) + pwField('rc1', 'كلمة السر الجديدة (6 أحرف/أرقام على الأقل)', 'new-password') + pwField('rc2', 'أعد كتابتها', 'new-password') + '<button id="rcGo" style="' + btn + '">حفظ ودخول</button>');
+      wireEyes();
+      const go = () => {
+        const a = document.getElementById('rc1').value, b = document.getElementById('rc2').value;
+        if (a.length < 6) return show('كلمة السر أقل من 6 أحرف.'); if (a !== b) return show('الكلمتان غير متطابقتين.');
+        const B = document.getElementById('rcGo'); B.disabled = true; B.textContent = 'جارٍ الحفظ…';
+        setTimeout(() => {
+          const r = xhr('PUT', '/auth/v1/user', { password: a }, P.access_token);
+          if (r.status !== 200) return show((r.json && (r.json.msg || r.json.message)) || 'تعذّر تغيير كلمة السر. اطلب رابطًا جديدًا.');
+          try { xhr('POST', '/rest/v1/rpc/mark_password_changed', {}, P.access_token); } catch (e) { }
+          const em = r.json && r.json.email; clean();
+          if (!em) return loginGate('', 'تم تغيير كلمة السر. سجّل الدخول بها الآن.');
+          const t = xhr('POST', '/auth/v1/token?grant_type=password', { email: em, password: a });
+          if (t.status === 200 && t.json && t.json.access_token) { clearAll(); putSes(t.json); location.reload(); }
+          else loginGate('', 'تم تغيير كلمة السر. سجّل الدخول بها الآن.');
+        }, 30);
+      };
+      document.getElementById('rcGo').onclick = go; document.getElementById('rc2').onkeydown = ev => { if (ev.key === 'Enter') go(); };
+    };
+    show();
   }
   function msgGate(t, withLogout) { C.blocked = true; overlay(title('') + '<p style="font-size:14px;line-height:1.8;color:#1c1917">' + esc(t) + '</p>' + (withLogout ? '<button id="lgOut" style="' + btn + '">تسجيل الخروج</button>' : '')); if (withLogout) document.getElementById('lgOut').onclick = () => { clearAll(); location.reload(); }; }
   function pwGate(ses) {
     C.blocked = true;
-    overlay(title('لازم تغيّر كلمة السر المؤقتة قبل ما تكمل') + '<label style="font-size:12px;font-weight:700">كلمة السر الجديدة (6 أحرف/أرقام على الأقل)</label><input id="pw1" type="password" style="' + inp + '"><label style="font-size:12px;font-weight:700">أعد كتابتها</label><input id="pw2" type="password" style="' + inp + '"><div id="pwE" style="color:#b91c1c;font-size:12px;min-height:16px;margin-bottom:8px"></div><button id="pwGo" style="' + btn + '">حفظ ودخول</button>');
+    overlay(title('يجب تغيير كلمة السر المؤقتة قبل المتابعة') + pwField('pw1', 'كلمة السر الجديدة (6 أحرف/أرقام على الأقل)', 'new-password') + pwField('pw2', 'أعد كتابتها', 'new-password') + '<div id="pwE" style="color:#b91c1c;font-size:12px;min-height:16px;margin-bottom:8px"></div><button id="pwGo" style="' + btn + '">حفظ ودخول</button>');
+    wireEyes();
     document.getElementById('pwGo').onclick = () => {
       const a = document.getElementById('pw1').value, b = document.getElementById('pw2').value, E = document.getElementById('pwE');
-      if (a.length < 6) return E.textContent = 'كلمة السر أقل من 6'; if (a !== b) return E.textContent = 'الكلمتان غير متطابقتين'; if (/^0+$/.test(a)) return E.textContent = 'اختر كلمة غير الصفر المؤقتة';
+      if (a.length < 6) return E.textContent = 'كلمة السر أقل من 6 أحرف'; if (a !== b) return E.textContent = 'الكلمتان غير متطابقتين'; if (/^0+$/.test(a)) return E.textContent = 'اختر كلمة سر مختلفة عن كلمة السر المؤقتة';
       const r = xhr('PUT', '/auth/v1/user', { password: a }, ses.access_token);
       if (r.status !== 200) return E.textContent = (r.json && (r.json.msg || r.json.message)) || 'تعذّر التغيير';
       const m = xhr('POST', '/rest/v1/rpc/mark_password_changed', {}, ses.access_token);
@@ -656,6 +717,8 @@ button:not(.justify-between) { text-justify: center; justify-content: center !im
   }
 
   // ---------- التشغيل ----------
+  if (/[#&]access_token=/.test(location.hash) && /[#&]type=recovery/.test(location.hash)) { recoveryGate(location.hash); return; }
+  if (/[#&]error=/.test(location.hash) && /[#&]error_(code|description)=/.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } loginGate('انتهت صلاحية رابط الاستعادة أو أنه غير صالح. اطلب رابطًا جديدًا.'); return; }
   let ses = getSes();
   if (ses && ses.expires_at * 1000 < Date.now() + 60000) {
     const r = xhr('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: ses.refresh_token });
@@ -672,7 +735,7 @@ button:not(.justify-between) { text-justify: center; justify-content: center !im
   if (prof.role === 'registrar') {
     const pb = xhr('GET', '/rest/v1/published?select=payload,published_at&key=eq.lookups', undefined, ses.access_token);
     if (pb.status !== 200) { msgGate('تعذّر تحميل البيانات من السيرفر (' + pb.status + '). أعد تحميل الصفحة.', true); return; }
-    if (!pb.json || !pb.json[0] || !pb.json[0].payload) { msgGate('بيانات المسجّل لسه ما اتجهزتش. اطلب من المدير يفتح الموقع مرة واحدة ثم أعد المحاولة.', true); return; }
+    if (!pb.json || !pb.json[0] || !pb.json[0].payload) { msgGate('لم يتم تجهيز بيانات المسجّل بعد. يرجى أن يفتح المدير النظام مرة واحدة ثم أعد المحاولة.', true); return; }
     L.set(KEY, JSON.stringify(pb.json[0].payload)); C.version = 0; C.isRegistrar = true; C.publishedAt = pb.json[0].published_at;
   } else {
     const st = xhr('GET', '/rest/v1/app_state?select=data,version&id=eq.1', undefined, ses.access_token);
@@ -8106,7 +8169,7 @@ button:not(.justify-between) { text-justify: center; justify-content: center !im
           <div class="bg-white rounded-2xl shadow-sm border ${consistencyIssues.length ? 'border-amber-300' : 'border-emerald-200'} p-4 space-y-3">
             <div class="flex items-center justify-between gap-2 flex-wrap"><h3 class="font-bold text-stone-800">مراجعة اتساق البيانات</h3><span class="text-xs font-bold ${consistencyIssues.length ? 'text-amber-700' : 'text-emerald-700'}">${consistencyIssues.length ? `تحتاج مراجعة: ${consistencyIssues.length} ملاحظة` : 'لم تُكتشف مخالفات في الفحوصات الأساسية'}</span></div>
             <p class="text-[11px] text-stone-500">فحوصات آلية للروابط المفقودة، والتكرار، والقيم السالبة، وحالات الربح غير المكتملة. هذه مراجعة أولية وليست تدقيقًا محاسبيًا كاملًا.</p>
-            ${consistencyIssues.length ? `<ul class="list-disc ps-5 text-xs text-amber-900 space-y-1 max-h-56 overflow-y-auto">${consistencyIssues.slice(0,40).map(x => `<li>${escHtml(x)}</li>`).join('')}</ul>${consistencyIssues.length > 40 ? `<p class="text-[10px] text-stone-500">يُعرض أول 40 تنبيهًا من إجمالي ${consistencyIssues.length}.</p>` : ''}` : '<p class="text-xs text-emerald-700">الفحوصات الأساسية سليمة حاليًا. يلزم إدخال بيانات اختبارية للتحقق من التطابقات الحسابية عمليًا.</p>'}
+            ${consistencyIssues.length ? `<ul class="list-disc ps-5 text-xs text-amber-900 space-y-1 max-h-56 overflow-y-auto">${consistencyIssues.slice(0,40).map(x => `<li>${escHtml(x)}</li>`).join('')}</ul>${consistencyIssues.length > 40 ? `<p class="text-[10px] text-stone-500">يُعرض أول 40 تنبيهًا من إجمالي ${consistencyIssues.length}.</p>` : ''}` : '<p class="text-xs text-emerald-700">لا توجد تنبيهات — الفحوصات الأساسية سليمة.</p>'}
             <div class="text-[11px] text-stone-600 border-t pt-2">إجمالي الربح التقديري على مستوى العقود: <strong>${formatMoney(consistencyContractProfit)}</strong> — يُحتسب كل عقد مرة واحدة.</div>
           </div>
 
@@ -8305,7 +8368,7 @@ button:not(.justify-between) { text-justify: center; justify-content: center !im
         <div class="p-8 bg-white rounded-2xl border border-stone-200 text-center space-y-3">
           <i data-lucide="layers" class="w-10 h-10 text-deep-blue mx-auto"></i>
           <h3 class="font-bold text-stone-800 text-base">صفحة: ${title}</h3>
-          <p class="text-xs text-stone-500">هذه الصفحة جاهزة وتعمل ضمن محرك النظام التفاعلي.</p>
+          <p class="text-xs text-stone-500">هذه الصفحة قيد التجهيز.</p>
         </div>
       `;
     }
@@ -8728,7 +8791,7 @@ button:not(.justify-between) { text-justify: center; justify-content: center !im
                 </select>
               </div>
             </div>
-            <p class="text-[10px] text-stone-400 -mt-2">ملاحظة: تغيير اللغة يؤثر حالياً على تنسيق الأرقام والتواريخ في النظام، وسيتم دعم ترجمة كامل الواجهة لاحقاً.</p>
+            <p class="text-[10px] text-stone-400 -mt-2">ملاحظة: تغيير اللغة يؤثر حاليًا على تنسيق الأرقام والتواريخ في النظام.</p>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block font-bold text-stone-700 mb-1">تنسيق التاريخ</label>
@@ -11862,7 +11925,7 @@ V5_VIEWS['rep-trial-balance'] = function () {
   const rows = t.rows.filter(r => v8TBF.zero || r.any || r.cd || r.cc);
   const f = v => v ? formatMoney(v) : '-';
   const T = t.totals, bal = T.cd === T.cc && T.md === T.mc && T.od === T.oc;
-  return v5ReportShell('ميزان المراجعة', 'من دفتر الأستاذ — نفس فكرة ميزان دفترة: افتتاحي + حركة + ختامي', `
+  return v5ReportShell('ميزان المراجعة', 'من دفتر الأستاذ: رصيد افتتاحي + حركة + رصيد ختامي', `
    <div class="bg-white border border-stone-200 rounded-2xl p-3 flex flex-wrap gap-3 items-end text-xs">
     <label>من تاريخ<input type="date" id="v8tb_from" value="${v8TBF.from}" onchange="v8TBSet('from',this.value)" class="block border rounded-lg p-2"></label>
     <label>إلى تاريخ<input type="date" id="v8tb_to" value="${v8TBF.to}" onchange="v8TBSet('to',this.value)" class="block border rounded-lg p-2"></label>
@@ -13118,7 +13181,7 @@ function v10LastBackup() { try { return localStorage.getItem(V10_BK_KEY) || ''; 
     const stale = days === null || days >= 7;
     const txt = days === null ? 'لم تُؤخذ نسخة احتياطية من هذا المتصفح بعد' : (days === 0 ? 'آخر نسخة احتياطية: اليوم' : `آخر نسخة احتياطية: منذ ${days} يوم`);
     const bar = `<div id="v10BackupBar" class="${stale ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900'} border rounded-2xl p-3 flex items-center justify-between gap-3 text-xs">
-      <div class="flex items-center gap-2"><i data-lucide="${stale ? 'shield-alert' : 'shield-check'}" class="w-5 h-5 shrink-0"></i><span class="font-bold">${txt}</span>${stale ? '<span class="hidden md:inline">— بياناتك محفوظة في هذا المتصفح فقط، فخذ نسخة لتأمينها.</span>' : ''}</div>
+      <div class="flex items-center gap-2"><i data-lucide="${stale ? 'shield-alert' : 'shield-check'}" class="w-5 h-5 shrink-0"></i><span class="font-bold">${txt}</span>${stale ? '<span class="hidden md:inline">— البيانات محفوظة على هذا المتصفح فقط؛ يُنصح بأخذ نسخة احتياطية لتأمينها.</span>' : ''}</div>
       <button onclick="exportApplicationData()" class="px-3 py-1.5 rounded-lg font-bold border ${stale ? 'bg-amber-500 text-white border-amber-600' : 'bg-white border-emerald-300'}">تنزيل نسخة الآن</button></div>`;
     return h.replace('<div class="space-y-6">', '<div class="space-y-6">' + bar);
   };
@@ -13899,7 +13962,7 @@ function v11ProfitAvailable() {
 function v11WithdrawalGuard(amount) {
   const p = v11ProfitAvailable();
   if (amount > p.available + 0.004)
-    return confirm(`المبلغ المسحوب (${formatMoney(amount)}) أكبر من الربح المثبت المتاح للسحب (${formatMoney(Math.max(0, p.available))}).\nالربح يثبت فقط عند إنهاء العمليات؛ السحب بأكثر منه يعني سحب من أموال العملاء/الشركة قبل ثبوت الربح.\nهل تريد المتابعة؟`);
+    return confirm(`المبلغ المسحوب (${formatMoney(amount)}) أكبر من الربح المثبت المتاح للسحب (${formatMoney(Math.max(0, p.available))}).\nالربح يثبت فقط عند إنهاء العمليات؛ السحب بأكثر منه يُعدّ سحبًا من أموال العملاء/الشركة قبل ثبوت الربح.\nهل تريد المتابعة؟`);
   return true;
 }
 (function () {
@@ -13952,7 +14015,7 @@ function v11OpenSupplierDiscount(supplierId) {
   const sups = state.suppliers;
   if (!sups.length) { failValidation('لا يوجد تجار.'); return; }
   v5OpenSub('خصم مكتسب من تاجر (خصم سداد)', `<form onsubmit="v11SaveSupplierDiscount(event)" class="space-y-3">
-    <div class="p-2.5 bg-sky-50 border border-sky-200 rounded-xl text-[11px] text-sky-900">يُسجَّل لما التاجر يتنازل عن جزء من المستحق وقت السداد. يُخفض المستحق على الفاتورة ويظهر كإيراد «خصم مكتسب». (خصم الفاتورة نفسه يُسجَّل في شاشة الشراء.)</div>
+    <div class="p-2.5 bg-sky-50 border border-sky-200 rounded-xl text-[11px] text-sky-900">يُسجَّل عندما يتنازل التاجر عن جزء من المستحق وقت السداد. يُخفض المستحق على الفاتورة ويظهر كإيراد «خصم مكتسب». (خصم الفاتورة نفسه يُسجَّل في شاشة الشراء.)</div>
     <div><label class="block font-bold mb-1">التاجر *</label><select id="v11d_sup" onchange="v11DiscInvs()" class="w-full p-2.5 border border-stone-300 rounded-xl"><option value="">-- اختر --</option>${sups.map(s => `<option value="${s.id}" ${s.id === supplierId ? 'selected' : ''}>${v11Esc(s.name)}</option>`).join('')}</select></div>
     <div><label class="block font-bold mb-1">الفاتورة الآجلة *</label><select id="v11d_inv" class="w-full p-2.5 border border-stone-300 rounded-xl"></select></div>
     <div class="grid grid-cols-2 gap-3"><div><label class="block font-bold mb-1">قيمة الخصم *</label><input id="v11d_amt" type="number" step="any" min="0.01" class="w-full p-2.5 border border-stone-300 rounded-xl"></div>
@@ -14462,7 +14525,7 @@ function v13TransferSave(e) {
     const r = roleInfo(); let h = `<div class="hd-mh"><b>${esc(r.name)}</b><span>${esc(cloud ? r.label + ' — ' + (C.user.email || '') : 'نسخة محلية: البيانات على هذا المتصفح فقط')}</span></div>`;
     if (sim && !cloud) h += '<div class="hd-ms">تبديل الدور (تجريبي محلي)</div>' + Object.keys(V12_ROLES).map(k => `<button type="button" class="hd-mi ${k === r.role ? 'on' : ''}" onclick="hdSetRole('${k}')">${V12_ROLES[k]}</button>`).join('');
     if (cloud) h += '<button type="button" class="hd-mi hd-out" onclick="EBHAAR_CLOUD.logout()">تسجيل الخروج</button>';
-    else h += '<div class="hd-note">غير مربوط بالسيرفر. افتح رابط الموقع مع <b dir="ltr">?setup</b> مرة واحدة لربطه.</div>';
+    else h += '<div class="hd-note">غير مربوط بالسيرفر — البيانات محفوظة على هذا الجهاز فقط.</div>';
     return h;
   }
   window.hdSetRole = k => { v12SetRole(k); hdClose(); const u = document.getElementById('hdUser'); if (u) u.innerHTML = chipHtml(); };
@@ -14471,7 +14534,7 @@ function v13TransferSave(e) {
     const el = document.getElementById('hdConn'); if (!el) return;
     let kind, text, tip;
     if (cloud) { kind = C.statusKind || 'ok'; text = kind === 'ok' ? 'متصل بالسيرفر' : (C.statusText || '').replace(/^[✓⚠]\s*/, '') || 'جارٍ الحفظ…'; tip = kind === 'ok' ? 'كل التعديلات محفوظة على السيرفر' + (C.lastSaved ? ' — آخر حفظ ' + new Date(C.lastSaved).toLocaleTimeString('en-GB').slice(0, 5) : '') : kind === 'busy' ? 'جارٍ إرسال آخر تعديل للسيرفر' : 'تعذّر الحفظ على السيرفر — يُعاد المحاولة تلقائيًا'; }
-    else { kind = 'local'; text = 'تخزين محلي فقط'; tip = 'هذه النسخة غير مربوطة بالسيرفر: البيانات على هذا المتصفح فقط. افتح الرابط مع ?setup لربطها.'; }
+    else { kind = 'local'; text = 'تخزين محلي فقط'; tip = 'هذه النسخة غير مربوطة بالسيرفر: البيانات محفوظة على هذا المتصفح فقط.'; }
     el.dataset.k = kind; el.title = tip; el.querySelector('span').textContent = text;
   }
   function build() {
@@ -14901,7 +14964,7 @@ function v13TransferSave(e) {
   }
   window.v18ExportExcel = async function () {
     const tbs = pageTables();
-    if (!tbs.length) { notifyUser('مفيش جداول في الصفحة دي للتصدير.', 'info'); return; }
+    if (!tbs.length) { notifyUser('لا توجد جداول في هذه الصفحة للتصدير.', 'info'); return; }
     const used = {}; const tabs = tbs.map((t, i) => { let n = tableTitle(t, i).replace(/[\\/:*?"\[\]]/g, ' ').slice(0, 28) || 'جدول'; if (used[n]) n = n.slice(0, 25) + ' ' + (++used[n]); else used[n] = 1; return { name: n, aoa: tableAOA(t) }; }).filter(t => t.aoa.length);
     if (!tabs.length) { notifyUser('الجداول فاضية.', 'info'); return; }
     const base = pageTitle() + ' ' + today();
@@ -14912,7 +14975,7 @@ function v13TransferSave(e) {
       X.writeFile(wb, base + '.xlsx'); notifyUser('تم تنزيل ملف Excel.', 'success');
     } catch (e) {
       download(new Blob([csvOf(tabs)], { type: 'text/csv;charset=utf-8' }), base + '.csv');
-      notifyUser('مفيش اتصال بالإنترنت لتجهيز Excel، فنزّلت الملف بصيغة CSV (بيفتح في Excel عادي).', 'info', 6000);
+      notifyUser('لا يتوفر اتصال بالإنترنت لتجهيز ملف Excel، لذلك تم تنزيل الملف بصيغة CSV (يُفتح في Excel بشكل طبيعي).', 'info', 6000);
     }
   };
   window.v18PrintPage = function () { document.body.classList.add('v18-pg'); const off = () => { document.body.classList.remove('v18-pg'); window.removeEventListener('afterprint', off); }; window.addEventListener('afterprint', off); setTimeout(() => window.print(), 50); };
@@ -14990,7 +15053,7 @@ function v13TransferSave(e) {
     if (!sIdx) sIdx = searchIndex();
     const words = n.split(' ').filter(Boolean);
     sHits = sIdx.filter(x => words.every(w => x.h.includes(w))).slice(0, 40); sSel = 0;
-    box.innerHTML = sHits.length ? sHits.map((x, i) => `<div class="v18-sr ${i === 0 ? 'on' : ''}" data-i="${i}" onclick="v18SearchGo(${i})"><span class="v18-tag">${esc(x.tag)}</span><div style="min-width:0"><div style="font-weight:800">${esc(x.title)}</div><small>${esc(x.sub)}</small></div></div>`).join('') : '<div style="padding:14px;color:#78716c">مفيش نتائج.</div>';
+    box.innerHTML = sHits.length ? sHits.map((x, i) => `<div class="v18-sr ${i === 0 ? 'on' : ''}" data-i="${i}" onclick="v18SearchGo(${i})"><span class="v18-tag">${esc(x.tag)}</span><div style="min-width:0"><div style="font-weight:800">${esc(x.title)}</div><small>${esc(x.sub)}</small></div></div>`).join('') : '<div style="padding:14px;color:#78716c">لا توجد نتائج مطابقة.</div>';
   };
   window.v18SearchGo = function (i) { const h = sHits[i]; if (!h) return; v5CloseSub(); try { h.go(); } catch (e) { console.error(e); } };
   window.v18OpenSearch = function (seed) {
@@ -15014,7 +15077,7 @@ function v13TransferSave(e) {
     const h = document.querySelector('#modalContainer h3'); if (h) h.textContent = 'نسخة جديدة — ' + h.textContent.replace('تعديل', 'تسجيل');
     f.querySelectorAll('button[type=submit]').forEach(b => { b.textContent = b.textContent.replace('حفظ التعديلات', 'حفظ كحركة جديدة'); });
     f.querySelectorAll('input[type=date]').forEach(i => { i.value = today(); i.dispatchEvent(new Event('change', { bubbles: true })); });
-    notifyUser('ده نموذج جديد منسوخ — راجع البيانات واحفظ.', 'info');
+    notifyUser('تم نسخ النموذج كسجل جديد — راجع البيانات ثم احفظ.', 'info');
   }
   function fillExpense(p) {
     const set = (id, v) => { const el = $(id); if (!el || v == null || v === '') return; if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === String(v))) return; el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
@@ -15053,10 +15116,10 @@ function v13TransferSave(e) {
   window.v18RecurSave = function (expId) {
     const e = state.expenses.find(x => x.id === expId); if (!e) return;
     const name = prompt('اسم المصروف المتكرر (مثال: إيجار المكتب):', (e.notes || '').slice(0, 40) || (CAT[e.category] || e.category)); if (!name) return;
-    const dayS = prompt('يوم الشهر اللي بيتسجل فيه (1 إلى 28):', '1'); const day = Math.max(1, Math.min(28, parseInt(dayS, 10) || 1));
+    const dayS = prompt('يوم الشهر الذي يُسجَّل فيه المصروف (1 إلى 28):', '1'); const day = Math.max(1, Math.min(28, parseInt(dayS, 10) || 1));
     const L = recList(); const n = L.reduce((m, x) => Math.max(m, parseInt(String(x.id).replace('RC-', ''), 10) || 0), 0) + 1;
     const tpl = { id: 'RC-' + n, name: name.trim(), day, category: e.category, operationId: e.operationId || '', amount: e.amount, accountId: e.accountId || '', glAccountId: e.glAccountId || '', notes: e.notes || '', lastDone: ymNow() };
-    L.push(tpl); logAudit('مصروف متكرر', 'حفظ ' + tpl.name + ' كمصروف متكرر'); saveState(); notifyUser('اتحفظ كمصروف متكرر. هتلاقيه في زر 🔁 ويفكّرك كل شهر.', 'success');
+    L.push(tpl); logAudit('مصروف متكرر', 'حفظ ' + tpl.name + ' كمصروف متكرر'); saveState(); notifyUser('تم الحفظ كمصروف متكرر. يمكنك الوصول إليه من زر 🔁، وسيظهر تذكير به كل شهر.', 'success');
   };
   window.v18RecurUse = function (id) {
     const t = recList().find(x => x.id === id); if (!t) return; v5CloseSub();
@@ -15064,10 +15127,10 @@ function v13TransferSave(e) {
     const p = { category: t.category, operationId: t.operationId, amount: t.amount, accountId: t.accountId, glAccountId: t.glAccountId, notes: t.notes || t.name, date: today() };
     openAddExpenseModal('', p); fillExpense(p);
   };
-  window.v18RecurDel = function (id) { if (!confirm('حذف هذا المصروف المتكرر؟ (المصروفات المسجلة قبل كده مش هتتأثر)')) return; state.settings.recurringExpenses = recList().filter(x => x.id !== id); saveState(); v18OpenRecurring(); };
+  window.v18RecurDel = function (id) { if (!confirm('حذف هذا المصروف المتكرر؟ (المصروفات المسجّلة سابقًا لن تتأثر)')) return; state.settings.recurringExpenses = recList().filter(x => x.id !== id); saveState(); v18OpenRecurring(); };
   window.v18OpenRecurring = function () {
     const L = recList();
-    v5OpenSub('🔁 المصروفات المتكررة', L.length ? '<div class="space-y-2">' + L.map(t => { const due = t.lastDone !== ymNow(); return `<div class="p-3 border rounded-xl flex items-center justify-between gap-2 ${due ? 'border-amber-300 bg-amber-50' : 'border-stone-200 bg-stone-50'}"><div class="min-w-0"><div class="font-bold">${esc(t.name)}</div><div class="text-[10px] text-stone-500">${fm(t.amount)} · يوم ${t.day} من الشهر · ${esc(CAT[t.category] || t.category)} · ${due ? '<b class="text-amber-700">لم يُسجَّل هذا الشهر</b>' : 'اتسجّل هذا الشهر'}</div></div><div class="flex gap-1.5 shrink-0"><button type="button" onclick="v18RecurUse('${esc(t.id)}')" class="${BTN} bg-deep-blue text-white">سجّل الآن</button><button type="button" onclick="v18RecurDel('${esc(t.id)}')" class="${BTN} bg-rose-50 text-rose-700">حذف</button></div></div>`; }).join('') + '</div><p class="text-[10px] text-stone-400 mt-3">«سجّل الآن» بيفتح نموذج المصروف جاهز — عدّل المبلغ لو اتغيّر واحفظ.</p>' : '<p class="text-stone-500">مفيش مصروفات متكررة. من صفحة المصروفات اضغط 🔁 جنب أي مصروف عشان تحوّله لمتكرر.</p>', 'max-w-lg');
+    v5OpenSub('🔁 المصروفات المتكررة', L.length ? '<div class="space-y-2">' + L.map(t => { const due = t.lastDone !== ymNow(); return `<div class="p-3 border rounded-xl flex items-center justify-between gap-2 ${due ? 'border-amber-300 bg-amber-50' : 'border-stone-200 bg-stone-50'}"><div class="min-w-0"><div class="font-bold">${esc(t.name)}</div><div class="text-[10px] text-stone-500">${fm(t.amount)} · يوم ${t.day} من الشهر · ${esc(CAT[t.category] || t.category)} · ${due ? '<b class="text-amber-700">لم يُسجَّل هذا الشهر</b>' : 'اتسجّل هذا الشهر'}</div></div><div class="flex gap-1.5 shrink-0"><button type="button" onclick="v18RecurUse('${esc(t.id)}')" class="${BTN} bg-deep-blue text-white">سجّل الآن</button><button type="button" onclick="v18RecurDel('${esc(t.id)}')" class="${BTN} bg-rose-50 text-rose-700">حذف</button></div></div>`; }).join('') + '</div><p class="text-[10px] text-stone-400 mt-3">«سجّل الآن» يفتح نموذج المصروف مُعبّأً — عدّل المبلغ عند اختلافه ثم احفظ.</p>' : '<p class="text-stone-500">لا توجد مصروفات متكررة. من صفحة المصروفات اضغط 🔁 بجوار أي مصروف لتحويله إلى مصروف متكرر.</p>', 'max-w-lg');
   };
   { const ose = saveExpenseForm; saveExpenseForm = function () { const n = state.expenses.length, rid = window.__v18Recur; const r = ose.apply(this, arguments); if (rid && state.expenses.length > n) { const t = recList().find(x => x.id === rid); if (t) { t.lastDone = ymNow(); saveState(); } } window.__v18Recur = null; return r; }; }
   { const ocm = closeModal; closeModal = function () { window.__v18Recur = null; return ocm.apply(this, arguments); }; }
@@ -15300,7 +15363,7 @@ function v13TransferSave(e) {
     },
     pnl(r) {
       const s = pnlFor(r); const sec = (t, x) => `<tr style="background:#eef2ff;font-weight:900"><td>${t}</td><td class="n">${num(x.total)}</td></tr>` + x.rows.filter(q => Math.abs(q.v) > 0.004).map(q => `<tr><td style="padding-inline-start:22px">${esc(q.acc.name)}</td><td class="n">${num(q.v)}</td></tr>`).join('');
-      return `<p style="color:#57534e">الفترة: ${esc(r.label)}. مبنية على دفتر الأستاذ (الربح بيتحقق عند إنهاء العملية).</p><table><thead><tr><th>البند</th><th class="n">المبلغ (${esc(cur())})</th></tr></thead><tbody>${sec('الإيرادات', s.rev)}${sec('تكلفة النشاط', s.cogs)}<tr style="font-weight:900;background:#f5f5f4"><td>مجمل الربح</td><td class="n">${num(s.gross)}</td></tr>${sec('المصروفات التشغيلية والعامة', s.opx)}${sec('مصروفات أخرى', s.oth)}${s.dep.total ? sec('الإهلاك', s.dep) : ''}</tbody><tfoot><tr><td>صافي الربح / (الخسارة)</td><td class="n ${s.net >= 0 ? 'rp-good' : 'rp-bad'}">${num(s.net)}</td></tr></tfoot></table>`;
+      return `<p style="color:#57534e">الفترة: ${esc(r.label)}. مبنية على دفتر الأستاذ (يتحقق الربح عند إنهاء العملية).</p><table><thead><tr><th>البند</th><th class="n">المبلغ (${esc(cur())})</th></tr></thead><tbody>${sec('الإيرادات', s.rev)}${sec('تكلفة النشاط', s.cogs)}<tr style="font-weight:900;background:#f5f5f4"><td>مجمل الربح</td><td class="n">${num(s.gross)}</td></tr>${sec('المصروفات التشغيلية والعامة', s.opx)}${sec('مصروفات أخرى', s.oth)}${s.dep.total ? sec('الإهلاك', s.dep) : ''}</tbody><tfoot><tr><td>صافي الربح / (الخسارة)</td><td class="n ${s.net >= 0 ? 'rp-good' : 'rp-bad'}">${num(s.net)}</td></tr></tfoot></table>`;
     },
     dues(r) {
       const cs = state.customers.map(c => ({ c, b: getCustomerBalance(c.id) })).filter(x => x.b.due > 0.004 || x.b.advance > 0.004).sort((a, b) => b.b.due - a.b.due);
@@ -15330,7 +15393,7 @@ function v13TransferSave(e) {
       return `<div class="rp-kpis"><div class="rp-kpi"><small>النقدية الآن</small><b>${num(M.cash)}</b></div><div class="rp-kpi"><small>أقل رصيد متوقع</small><b class="${M.min.v < 0 ? 'rp-bad' : ''}">${num(M.min.v)}</b></div><div class="rp-kpi"><small>الرصيد بنهاية الفترة</small><b>${num(M.end)}</b></div></div>
       <p style="font-weight:800" class="${neg ? 'rp-bad' : 'rp-good'}">${neg ? 'متوقع عجز نقدي من الأسبوع ' + (M.weeks.indexOf(neg) + 1) + ' (' + neg.from + ')' : 'السيولة كافية خلال فترة التوقع.'}</p>` +
         tbl(['الأسبوع', 'من', 'تحصيلات', 'موردين', 'مصروفات', 'رصيد آخر'], M.weeks.map((w, i) => [i + 1, w.from, num(w.inn), num(w.sup), num(w.exp), `<b class="${w.close < 0 ? 'rp-bad' : ''}">${num(w.close)}</b>`]), null, [2, 3, 4, 5]) +
-        `<p style="color:#78716c;font-size:11px;margin-top:8px">تقدير مبني على الدفعات المجدولة ومستحقات الموردين (حسب موعد كل فاتورة، أو بعد ${M.P.supDays} يوم من تاريخها لو مفيش موعد) والمصروفات المتكررة + ${num(M.P.other)} شهريًا. المتبقي على العملاء بدون جدول (${num(M.unscheduled)}) غير داخل في التوقع.</p>`;
+        `<p style="color:#78716c;font-size:11px;margin-top:8px">تقدير مبني على الدفعات المجدولة ومستحقات الموردين (حسب موعد كل فاتورة، أو بعد ${M.P.supDays} يوم من تاريخها عند عدم تحديد موعد) والمصروفات المتكررة + ${num(M.P.other)} شهريًا. المتبقي على العملاء بدون جدول (${num(M.unscheduled)}) غير داخل في التوقع.</p>`;
     },
     stock() {
       const rows = state.surplus.filter(x => x.kind === 'stock' && x.status === 'available' && Number(x.qty) > 0).map(x => { const p = state.purchases.find(q => q.id === x.sourcePurchaseId); const pn = (state.products.find(q => q.id === x.productId) || {}).name || x.productId; return [esc(pn), x.qty, esc(x.tagId ? v5TagName(x.tagId) : (x.location || '')), esc((x.sourceInvoiceId || '') + (p && p.supplierId ? ' — ' + sn(p.supplierId) : '')), num(round2(x.qty * x.originalCost))]; });
@@ -15344,7 +15407,7 @@ function v13TransferSave(e) {
     v5OpenSub('📄 تقرير المهندس (PDF)', `<div class="space-y-3 text-xs">
       <div><label class="block font-bold mb-1">الفترة</label><select id="v19_p" onchange="document.getElementById('v19_c').style.display=this.value==='custom'?'flex':'none'" class="w-full p-2.5 border border-stone-300 rounded-xl"><option value="month">الشهر الحالي</option><option value="lastm">الشهر الماضي</option><option value="year">من أول السنة</option><option value="all">كل الفترة</option><option value="custom">فترة محددة</option></select>
       <div id="v19_c" style="display:none;gap:8px;margin-top:6px"><input id="v19_f" type="date" class="flex-1 p-2 border border-stone-300 rounded-lg"><input id="v19_t" type="date" class="flex-1 p-2 border border-stone-300 rounded-lg"></div></div>
-      <div><label class="block font-bold mb-1">الصفحات اللي تدخل في التقرير</label>${PAGES.map(p => `<label class="flex items-center gap-2 py-1"><input type="checkbox" class="v19pg" value="${p[0]}" ${(prev.pages ? prev.pages.includes(p[0]) : p[2]) ? 'checked' : ''}> ${esc(p[1])}</label>`).join('')}</div>
+      <div><label class="block font-bold mb-1">الصفحات المضمّنة في التقرير</label>${PAGES.map(p => `<label class="flex items-center gap-2 py-1"><input type="checkbox" class="v19pg" value="${p[0]}" ${(prev.pages ? prev.pages.includes(p[0]) : p[2]) ? 'checked' : ''}> ${esc(p[1])}</label>`).join('')}</div>
       <div><label class="block font-bold mb-1">مُعدّ إلى (اختياري)</label><input id="v19_to" value="${esc(prev.to || '')}" placeholder="م. فلان" class="w-full p-2.5 border border-stone-300 rounded-xl"></div>
       <div><label class="block font-bold mb-1">ملاحظة على الغلاف (اختياري)</label><textarea id="v19_n" rows="2" class="w-full p-2.5 border border-stone-300 rounded-xl">${esc(prev.note || '')}</textarea></div>
       <div class="flex justify-end gap-2 pt-1"><button type="button" onclick="v5CloseSub()" class="px-4 py-2 bg-stone-200 rounded-xl font-bold">إلغاء</button><button type="button" onclick="v19Build()" class="px-4 py-2 bg-deep-blue text-white rounded-xl font-bold">عرض التقرير</button></div></div>`, 'max-w-md');
@@ -15367,7 +15430,7 @@ function v13TransferSave(e) {
     catch (e) { console.error(e); failValidation('تعذّر تجهيز التقرير: ' + e.message); return; }
     let d = $('v19Rep'); if (d) d.remove();
     d = document.createElement('div'); d.id = 'v19Rep'; d.dir = 'rtl';
-    d.innerHTML = `<div class="rp-bar"><b style="flex:1">تقرير المهندس</b><button onclick="window.print()">🖨 طباعة / حفظ PDF</button><button onclick="document.getElementById('v19Rep').remove();v19Open()">⚙ تعديل الخيارات</button><button onclick="document.getElementById('v19Rep').remove()">✕ إغلاق</button><small>في نافذة الطباعة اختر الوجهة «حفظ كـ PDF» وفعّل «الرسومات في الخلفية» عشان الألوان تظهر.</small></div>${cover}${body}`;
+    d.innerHTML = `<div class="rp-bar"><b style="flex:1">تقرير المهندس</b><button onclick="window.print()">🖨 طباعة / حفظ PDF</button><button onclick="document.getElementById('v19Rep').remove();v19Open()">⚙ تعديل الخيارات</button><button onclick="document.getElementById('v19Rep').remove()">✕ إغلاق</button><small>في نافذة الطباعة اختر الوجهة «حفظ كـ PDF» وفعّل «الرسومات في الخلفية» لتظهر الألوان.</small></div>${cover}${body}`;
     document.body.appendChild(d);
   };
   function addBtns() {
@@ -15454,10 +15517,10 @@ function v13TransferSave(e) {
   V5_VIEWS['forecast'] = function () {
     const M = model(), P = M.P, neg = M.weeks.find(w => w.close < 0);
     const inp = (k, lbl, extra) => `<label class="text-xs"><span class="block font-bold mb-1">${lbl}</span><input type="number" min="0" value="${esc(P[k])}" onchange="v20Set('${k}',this.value)" class="p-2 border border-stone-300 rounded-lg w-28 ${extra || ''}"></label>`;
-    return `<div class="space-y-4"><div><h2 class="text-xl font-bold text-stone-900">توقّع السيولة</h2><p class="text-xs text-stone-500">تقدير للرصيد النقدي أسبوعًا بأسبوع من الدفعات المجدولة ومستحقات الموردين والمصروفات. بيعتمد على افتراضات تقدر تعدّلها.</p></div>
+    return `<div class="space-y-4"><div><h2 class="text-xl font-bold text-stone-900">توقّع السيولة</h2><p class="text-xs text-stone-500">تقدير للرصيد النقدي أسبوعًا بأسبوع من الدفعات المجدولة ومستحقات الموردين والمصروفات. يعتمد على افتراضات يمكنك تعديلها.</p></div>
     <div class="bg-white border border-stone-200 rounded-2xl p-4 flex flex-wrap gap-4 items-end">
       <label class="text-xs"><span class="block font-bold mb-1">فترة التوقع</span><select onchange="v20Set('days',this.value)" class="p-2 border border-stone-300 rounded-lg">${[30, 60, 90].map(d => `<option value="${d}" ${P.days === d ? 'selected' : ''}>${d} يوم</option>`).join('')}</select></label>
-      ${inp('supDays', 'سداد الفاتورة بعد (يوم) لو مفيش موعد')}${inp('overdueDays', 'تحصيل المتأخر خلال (يوم)')}${inp('other', 'مصروفات أخرى شهريًا')}
+      ${inp('supDays', 'سداد الفاتورة بعد (يوم) عند عدم تحديد موعد')}${inp('overdueDays', 'تحصيل المتأخر خلال (يوم)')}${inp('other', 'مصروفات أخرى شهريًا')}
       <button type="button" onclick="v20ResetOther()" class="${BTN} bg-stone-200">استخدام المتوسط</button></div>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="bg-white border border-stone-200 rounded-2xl p-4"><div class="text-xs text-stone-500">النقدية الآن</div><div class="text-xl font-black">${num(M.cash)}</div></div>
@@ -15470,7 +15533,7 @@ function v13TransferSave(e) {
     ${M.invs.length ? `<div class="bg-white rounded-2xl border border-stone-200 overflow-hidden"><div class="p-3 font-bold text-sm border-b">فواتير الموردين الآجلة — موعد السداد</div><div class="overflow-x-auto"><table class="w-full text-right text-xs"><thead><tr class="bg-stone-100 font-bold border-b"><th class="p-3">المورد</th><th class="p-3">الفاتورة</th><th class="p-3">المتبقي</th><th class="p-3">موعد السداد</th></tr></thead><tbody class="divide-y divide-stone-100">${M.invs.map(i => `<tr><td class="p-3 font-bold">${esc(i.supplier)}</td><td class="p-3">${esc(i.date)}</td><td class="p-3">${num(i.remaining)}</td><td class="p-3"><input type="date" value="${esc(i.explicit)}" onchange="v20SetDue('${esc(i.key).replace(/'/g, '')}',this.value)" class="p-1.5 border ${i.explicit && i.explicit < iso(new Date()) ? 'border-rose-400' : 'border-stone-300'} rounded-lg">${i.explicit ? '' : ' <span class="text-[10px] text-stone-400">افتراضي: ' + esc(i.due) + '</span>'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
     <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 text-xs text-stone-600 space-y-1"><b>الافتراضات:</b>
       <div>• التحصيلات من دفعات العقود المجدولة فقط (الدفعة المتأخرة بتتحصّل خلال ${P.overdueDays} يوم من اليوم).</div>
-      <div>• مستحقات الموردين (${num(M.supDue)}) بتُسدَّد في الموعد اللي سجلته لكل فاتورة، وللي من غير موعد: بعد ${P.supDays} يوم من تاريخ الفاتورة. اللي موعده فات بيتحسب في أول أسبوع.</div>
+      <div>• مستحقات الموردين (${num(M.supDue)}) تُسدَّد في الموعد المسجَّل لكل فاتورة، وما لا موعد له: بعد ${P.supDays} يوم من تاريخ الفاتورة. وما فات موعده يُحتسب في الأسبوع الأول.</div>
       <div>• المصروفات = المتكررة المسجّلة + ${num(P.other)} شهريًا مصروفات أخرى (متوسط آخر 3 شهور مطروحًا منه المتكرر، وتقدر تغيّره).</div>
       <div>• خارج التوقع: متبقي على العملاء بدون جدول دفعات <b>${num(M.unscheduled)}</b>${M.outside > 0.004 ? '، ودفعات بعد فترة التوقع ' + num(M.outside) : ''}، ومشتريات جديدة غير مسجلة.</div></div></div>`;
   };
@@ -15507,7 +15570,7 @@ function v13TransferSave(e) {
     const c = acfg();
     v5OpenSub('⚙ النسخة الاحتياطية التلقائية', `<div class="space-y-3 text-xs"><label class="flex items-center gap-2 font-bold"><input type="checkbox" id="v20ab_on" ${c.on ? 'checked' : ''}> نزّل نسخة احتياطية تلقائيًا</label>
       <label class="block"><span class="block font-bold mb-1">كل كام يوم</span><select id="v20ab_d" class="p-2.5 border border-stone-300 rounded-xl">${[3, 7, 14, 30].map(d => `<option value="${d}" ${c.days === d ? 'selected' : ''}>${d} أيام</option>`).join('')}</select></label>
-      <p class="text-stone-500">الملف بينزل في مجلد التنزيلات لما تفتح الموقع وتكون النسخة الأخيرة أقدم من المدة دي. الإعداد على هذا الجهاز بس. احفظ الملفات على جوجل درايف أو أي مكان تاني.</p>
+      <p class="text-stone-500">يُنزَّل الملف في مجلد التنزيلات عند فتح النظام إذا كانت آخر نسخة أقدم من المدة المحددة. هذا الإعداد خاص بهذا الجهاز فقط. يُنصح بحفظ الملفات على Google Drive أو أي مكان آخر.</p>
       <div class="flex justify-between gap-2 pt-1"><button type="button" onclick="v5CloseSub();exportApplicationData()" class="${BTN} bg-emerald-600 text-white">تنزيل نسخة الآن</button><div class="flex gap-2"><button type="button" onclick="v5CloseSub()" class="${BTN} bg-stone-200">إلغاء</button><button type="button" onclick="v20AutoBkSet()" class="${BTN} bg-deep-blue text-white">حفظ</button></div></div></div>`, 'max-w-md');
   };
   { const od = renderDashboardHTML; renderDashboardHTML = function () { let h = od.apply(this, arguments); const c = acfg(); const tag = `<button onclick="v20AutoBkOpen()" class="px-3 py-1.5 rounded-lg font-bold border bg-white border-stone-300 text-stone-700">⚙ تلقائي: ${c.on ? 'كل ' + c.days + ' يوم' : 'مقفول'}</button>`; return h.replace('تنزيل نسخة الآن</button>', 'تنزيل نسخة الآن</button>' + tag); }; }
@@ -15606,17 +15669,17 @@ function v13TransferSave(e) {
       <div class="flex flex-wrap items-center gap-2"><input id="v21n_${esc(t.id)}" value="${esc(t.name)}" class="p-2 border border-stone-300 rounded-xl font-bold text-sm w-48" ${t.builtin ? '' : ''}>
         <span class="text-[11px] text-stone-500">يدخل بحساب «مسجّل» — تسجيلاته تروح للمراجعة</span></div>
       <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">${CATALOG.map(c => `<label class="flex items-center gap-2 p-2 rounded-lg border border-stone-200 bg-stone-50"><input type="checkbox" class="v21c_${esc(t.id)}" value="${c[0]}" ${(t.pages || []).includes(c[0]) ? 'checked' : ''}>${c[1]}</label>`).join('')}</div>
-      <div class="text-[11px] text-stone-500">الرئيسية وطلباتي ظاهرين دايمًا. الصفحة اللي مش معلّم عليها مبتظهرش له خالص.</div>
+      <div class="text-[11px] text-stone-500">الرئيسية وطلباتي تظهران دائمًا. الصفحات غير المحدَّدة لا تظهر للموظف إطلاقًا.</div>
       <div class="flex gap-2"><button type="button" onclick="v21TitleSave('${esc(t.id)}')" class="px-4 py-2 bg-deep-blue text-white rounded-xl text-xs font-bold">حفظ</button>${t.builtin ? '' : `<button type="button" onclick="v21TitleDel('${esc(t.id)}')" class="px-4 py-2 bg-rose-100 text-rose-800 border border-rose-300 rounded-xl text-xs font-bold">حذف المسمى</button>`}</div></div>`).join('');
     const ur = users ? users.map(u => `<tr><td class="p-3 font-bold">${esc(u.full_name || '—')}</td><td class="p-3">${esc(ROLE_L[u.role] || u.role)}</td><td class="p-3">${u.active ? '✓ فعّال' : '✗ موقوف'}</td><td class="p-3">${u.role === 'registrar' ? `<select onchange="v21UserTitle('${esc(u.user_id)}',this.value)" class="p-2 border border-stone-300 rounded-lg">${tOpts(a.users[u.user_id] || 'T-registrar')}</select>` : '<span class="text-stone-400">—</span>'}</td></tr>`).join('')
-      : `<tr><td colspan="4" class="p-4 text-stone-500">${cloud ? 'تعذّر تحميل المستخدمين.' : 'قائمة المستخدمين تظهر بعد الربط بالسيرفر. (وضع التجربة المحلي: مسمى المسجّل التجريبي:</td></tr><tr><td colspan="4" class="p-3"><select onchange="v21UserTitle(\'local\',this.value)" class="p-2 border border-stone-300 rounded-lg">' + tOpts(a.users.local || 'T-registrar') + '</select> )'}</td></tr>`;
-    return `<div class="space-y-5"><div><h2 class="text-xl font-bold text-stone-900">الصلاحيات والمسميات الوظيفية</h2><p class="text-xs text-stone-500">اعمل مسمى (مثلاً: مسجّل مشتريات)، حدّد الصفحات اللي يشوفها، وبعدين اربط الموظف بالمسمى. التغيير بيوصل للموظف أول ما يفتح الموقع أو يضغط «تحديث البيانات».</p></div>
-      ${cloud && fin ? `<div class="text-[11px] ${C.publishOk === false ? 'text-rose-700 font-bold' : 'text-stone-500'}">${C.publishOk === false ? '⚠ تعذّر نشر بيانات المسجّل — راجع الاتصال أو بلّغني.' : (C.publishAt ? '✓ آخر نشر لبيانات الموظفين: ' + new Date(C.publishAt).toLocaleTimeString('ar-EG') : 'بيانات الموظفين بتتنشر تلقائيًا بعد كل حفظ.')}</div>` : ''}
+      : `<tr><td colspan="4" class="p-4 text-stone-500">${cloud ? 'تعذّر تحميل المستخدمين.' : 'تظهر قائمة المستخدمين بعد ربط النظام بالسيرفر. (الاستخدام المحلي — مسمى المسجّل:</td></tr><tr><td colspan="4" class="p-3"><select onchange="v21UserTitle(\'local\',this.value)" class="p-2 border border-stone-300 rounded-lg">' + tOpts(a.users.local || 'T-registrar') + '</select> )'}</td></tr>`;
+    return `<div class="space-y-5"><div><h2 class="text-xl font-bold text-stone-900">الصلاحيات والمسميات الوظيفية</h2><p class="text-xs text-stone-500">أنشئ مسمى وظيفيًا (مثلاً: مسجّل مشتريات)، وحدّد الصفحات المسموح له بعرضها، ثم اربط الموظف بالمسمى. يصل التغيير للموظف عند فتح النظام أو الضغط على «تحديث البيانات».</p></div>
+      ${cloud && fin ? `<div class="text-[11px] ${C.publishOk === false ? 'text-rose-700 font-bold' : 'text-stone-500'}">${C.publishOk === false ? '⚠ تعذّر نشر بيانات المسجّل — راجع الاتصال ثم أعد المحاولة.' : (C.publishAt ? '✓ آخر نشر لبيانات الموظفين: ' + new Date(C.publishAt).toLocaleTimeString('ar-EG') : 'تُنشر بيانات الموظفين تلقائيًا بعد كل حفظ.')}</div>` : ''}
       <div class="flex items-center gap-2"><button type="button" onclick="v21TitleAdd()" class="px-4 py-2 bg-emerald-700 text-white rounded-xl text-xs font-bold">+ مسمى وظيفي جديد</button></div>
       ${cards}
       <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden"><div class="p-3 font-bold text-sm border-b">المستخدمون</div><div class="overflow-x-auto"><table class="w-full text-right text-xs"><thead><tr class="bg-stone-100 font-bold border-b"><th class="p-3">الاسم</th><th class="p-3">النوع</th><th class="p-3">الحالة</th><th class="p-3">المسمى الوظيفي</th></tr></thead><tbody class="divide-y divide-stone-100">${ur}</tbody></table></div>
-      <div class="p-3 text-[11px] text-stone-500 border-t">إنشاء حساب موظف جديد بيتم من Supabase (Authentication ثم Add user) ثم تفعيله كمسجّل — هنوضحها لك خطوة خطوة.</div></div>
-      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-900">إخفاء الصفحات هنا على مستوى الواجهة: الموظف مبيشوفش الصفحة ولا يقدر يفتحها. أما الأرباح فمش موجودة أصلًا في البيانات اللي بتتبعت له.</div></div>`;
+      <div class="p-3 text-[11px] text-stone-500 border-t">إنشاء حساب موظف جديد: من لوحة إدارة الخدمة السحابية (Authentication ← Users ← Add user) ثم تفعيله كمسجّل. الخطوات التفصيلية في «دليل التشغيل».</div></div>
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-900">يتم إخفاء الصفحات على مستوى الواجهة: لا يرى الموظف الصفحة ولا يستطيع فتحها. أما الأرباح فغير موجودة أصلًا في البيانات المرسلة إليه.</div></div>`;
   };
   v5AddNavButton('sub-system', 'access', 'الصلاحيات والمسميات الوظيفية');
   window.v21TitleSave = id => { const a = acc(), t = a.titles.find(x => x.id === id); if (!t) return; const n = ($('v21n_' + id) || {}).value || ''; if (!n.trim()) return failValidation('اكتب اسم المسمى.'); t.name = n.trim(); t.pages = [...document.querySelectorAll('.v21c_' + id)].filter(c => c.checked).map(c => c.value); logAudit('تعديل مسمى وظيفي', t.name); saveState(); refreshCurrentView(); notifyUser('تم حفظ المسمى والصلاحيات', 'success'); };
@@ -15650,7 +15713,7 @@ function v13TransferSave(e) {
       const r = C.api('POST', '/rest/v1/inbox', { kind: 'tx', title: (opts && opts.title) || 'عملية', summary: v12Summary(d), payload: { delta: d, by: C.user.name || '' } });
       if (!r.ok) { const counters = state.idCounters; Object.keys(state).forEach(k => { delete state[k]; }); Object.assign(state, before); state.idCounters = counters; try { saveState(); } catch (e) { } notifyUser('تعذّر إرسال الطلب (' + (r.status || 'لا يوجد اتصال') + ') — لم يُسجَّل شيء. حاول مرة أخرى.', 'error', 7000); return true; }
       try { closeModal(); v5CloseSub(); } catch (e) { } fetchMine(); refreshCurrentView();
-      notifyUser('تم التسجيل وأُرسل للمراجعة. تقدر تسحبه وتعدّله خلال ' + v12Cfg().editWindowMin + ' دقيقة من «طلباتي».', 'success', 6000); return true;
+      notifyUser('تم التسجيل وأُرسل للمراجعة. يمكنك سحبه وتعديله خلال ' + v12Cfg().editWindowMin + ' دقيقة من «طلباتي».', 'success', 6000); return true;
     };
     fetchMine(); overlayPending();
     { const o = v12Withdraw; v12Withdraw = function (id) {
@@ -15674,7 +15737,7 @@ function v13TransferSave(e) {
     };
     const poll = () => {
       try { const was = new Set((C.myRows || []).filter(x => x.status === 'pending').map(x => x.id)); fetchMine(); if (typeof v10TopRefresh === 'function') v10TopRefresh();
-        if ((C.myRows || []).some(x => was.has(x.id) && (x.status === 'rejected' || x.status === 'withdrawn')) && !modalOpen()) { notifyUser('تم رفض أحد تسجيلاتك — بيتحدّث الآن.', 'info', 4000); setTimeout(() => location.reload(), 1500); return; } } catch (e) { }
+        if ((C.myRows || []).some(x => was.has(x.id) && (x.status === 'rejected' || x.status === 'withdrawn')) && !modalOpen()) { notifyUser('تم رفض أحد تسجيلاتك — جارٍ تحديث البيانات.', 'info', 4000); setTimeout(() => location.reload(), 1500); return; } } catch (e) { }
       try { const r = C.api('GET', '/rest/v1/published?select=published_at&key=eq.lookups'); if (r.ok && r.json && r.json[0] && C.publishedAt && new Date(r.json[0].published_at) > new Date(C.publishedAt)) { if (!modalOpen() && document.visibilityState === 'visible') window.v21Refresh(); else if (!$('v21Fresh')) { const b = document.createElement('div'); b.id = 'v21Fresh'; b.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9998;background:#1e3a5f;color:#fff;padding:8px 14px;border-radius:12px;font-size:12px;font-weight:700'; b.innerHTML = 'فيه بيانات أحدث <button onclick="v21Refresh()" style="background:#fff;color:#1e3a5f;border:0;border-radius:8px;padding:2px 10px;margin-inline-start:8px;font-weight:800">تحديث</button>'; document.body.appendChild(b); } } } catch (e) { }
     };
     setTimeout(poll, 2500); setInterval(poll, 90000);
@@ -15725,13 +15788,13 @@ function v13TransferSave(e) {
   { const o = v12Approve; v12Approve = function (id) {
       const it = state.inbox.find(x => x.id === id);
       if (it && it.applied && it.status === 'pending') { it.status = 'approved'; it.reviewedBy = v12Role().name; it.reviewedAt = new Date().toISOString(); logAudit('تأكيد مراجعة', it.id); pushStatus(it); saveState(); try { v5CloseSub(); } catch (e) { } refreshCurrentView(); return void notifyUser('تم تأكيد الطلب', 'success'); }
-      if (it && it.kind === 'tx' && it.status === 'pending') { const dp = pendingDeps(it); if (dp.length) return void failValidation('اعتمد الطلب ' + dp.join('، ') + ' الأول (الطلب ده مبني عليه).'); reid(it); }
+      if (it && it.kind === 'tx' && it.status === 'pending') { const dp = pendingDeps(it); if (dp.length) return void failValidation('يجب اعتماد الطلب ' + dp.join('، ') + ' أولًا (هذا الطلب مبني عليه).'); reid(it); }
       const r = o.apply(this, arguments); if (it && it.serverId && it.status === 'approved') { pushStatus(it); saveState(); } return r; }; }
   { const o = v12Reject; v12Reject = function (id) {
       const it = state.inbox.find(x => x.id === id);
       if (it && it.applied && it.status === 'pending') {
         const reason = (($('v12_reason') || {}).value || '').trim(); if (!reason) return void failValidation('اكتب سبب الرفض ليصل للمسجّل.');
-        const rv = reverseApplied(it); if (!rv.ok) return void failValidation('مينفعش يتحذف لأن فيه سجلات مرتبطة بيه: ' + rv.dep.slice(0, 5).join('، ') + ' — احذفها أو ارفضها الأول.');
+        const rv = reverseApplied(it); if (!rv.ok) return void failValidation('لا يمكن الحذف لوجود سجلات مرتبطة به: ' + rv.dep.slice(0, 5).join('، ') + ' — احذفها أو ارفضها أولًا.');
         it.status = 'rejected'; it.reason = reason; it.reviewedBy = v12Role().name; it.reviewedAt = new Date().toISOString(); logAudit('رفض بعد التنفيذ (حذف)', it.id + ': ' + reason); pushStatus(it); saveState(); try { v5CloseSub(); } catch (e) { } refreshCurrentView(); return void notifyUser('تم الرفض وحذف التسجيل من الدفاتر', 'info');
       }
       const r = o.apply(this, arguments); if (it && it.serverId && it.status === 'rejected') { pushStatus(it); saveState(); } return r; }; }
@@ -15750,7 +15813,7 @@ function v13TransferSave(e) {
     reid(it); const before = JSON.parse(JSON.stringify(state)); const snap = JSON.stringify(state);
     v12Apply(state, it.delta, { createdBy: it.by, approvedBy: 'مراجعة لاحقة', approvedAt: new Date().toISOString(), requestId: it.id });
     if (!v12Sane(state)) { const s2 = JSON.parse(snap); Object.keys(state).forEach(k => { delete state[k]; }); Object.assign(state, s2); const again = state.inbox.find(x => x.id === it.id); if (again) again.autoFail = true; return false; }
-    it.inverse = v12Diff(state, before); it.applied = true; it.appliedAt = new Date().toISOString(); if (!/بانتظار مراجعتك/.test(it.summary || '')) it.summary = (it.summary || it.title) + ' — منفّذ، بانتظار مراجعتك';
+    it.inverse = v12Diff(state, before); it.applied = true; it.appliedAt = new Date().toISOString(); if (!/بانتظار المراجعة/.test(it.summary || '')) it.summary = (it.summary || it.title) + ' — منفّذ، بانتظار المراجعة';
     logAudit('تنفيذ مبدئي (مراجعة لاحقة)', it.id + ' (' + it.by + '): ' + it.summary); saveState(); return true;
   }
   function reverseApplied(it) {
@@ -15761,7 +15824,7 @@ function v13TransferSave(e) {
     const it = state.inbox.find(x => x.id === id); if (!it) return;
     const lst = Object.keys((it.delta && it.delta.added) || {}).map(k => it.delta.added[k].map(r => '<li>' + esc(k) + ' — ' + esc(r.id) + ' ' + esc(r.name || r.code || r.description || (r.amount != null ? r.amount : '') || (r.totalCost != null ? r.totalCost : '')) + '</li>').join('')).join('');
     v5OpenSub('مراجعة ' + id, `<div class="space-y-3 text-xs"><div class="p-3 bg-stone-50 border border-stone-200 rounded-xl"><b>${esc(it.by)}</b> — ${esc(it.title)}<div class="font-black mt-1">${esc(it.summary)}</div></div>
-      <div class="font-bold">اللي اتسجّل في الدفاتر:</div><ul class="list-disc pr-5 text-stone-700">${lst || '<li>—</li>'}</ul>
+      <div class="font-bold">ما تم تسجيله في الدفاتر:</div><ul class="list-disc pr-5 text-stone-700">${lst || '<li>—</li>'}</ul>
       <textarea id="v12_reason" rows="2" placeholder="سبب الرفض (مطلوب عند الرفض)" class="w-full p-2.5 border border-stone-300 rounded-xl"></textarea>
       <div class="flex justify-end gap-2"><button class="px-4 py-2 bg-stone-200 rounded-xl font-bold" onclick="v5CloseSub()">إغلاق</button><button class="px-4 py-2 bg-rose-600 text-white rounded-xl font-bold" onclick="v12Reject('${id}')">رفض وحذف</button><button class="px-4 py-2 bg-emerald-700 text-white rounded-xl font-bold" onclick="v12Approve('${id}')">تأكيد (سليم)</button></div></div>`, 'max-w-lg');
   }
@@ -15783,13 +15846,13 @@ function v13TransferSave(e) {
         const loc = state.inbox.find(x => x.serverId === row.id);
         if (!loc) { if (row.status === 'pending') { state.inbox.unshift(mapRow(row, nameOf())); changed = true; } return; }
         if (loc.status === 'pending' && row.status === 'withdrawn') {
-          if (loc.applied) { const rv = reverseApplied(loc); if (!rv.ok) { if (!loc.withdrawBlocked) { loc.withdrawBlocked = true; changed = true; notifyUser('المسجّل سحب طلبًا لكن مينفعش يتحذف تلقائيًا (فيه سجلات مرتبطة): ' + loc.summary, 'error', 8000); } return; } }
+          if (loc.applied) { const rv = reverseApplied(loc); if (!rv.ok) { if (!loc.withdrawBlocked) { loc.withdrawBlocked = true; changed = true; notifyUser('المسجّل سحب طلبًا لكن تعذّر حذفه تلقائيًا (توجد سجلات مرتبطة): ' + loc.summary, 'error', 8000); } return; } }
           loc.status = 'withdrawn'; loc.reviewedAt = new Date().toISOString(); changed = true; }
         else if ((loc.status === 'approved' || loc.status === 'rejected') && row.status === 'pending') { if (pushStatus(loc)) changed = true; }
       });
       if (changed) saveState();
       const cfg = v12Cfg(); let applied = 0;
-      if (cfg.mode === 'review' && !modalOpen()) { const ord = state.inbox.filter(i => i.status === 'pending' && i.kind === 'tx' && i.serverId && !i.applied && !i.autoFail).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)); let n = 0; ord.forEach(i => { if (applyNow(i)) n++; }); if (n) { notifyUser('اتنفّذ ' + n + ' تسجيل من المسجّل — بانتظار مراجعتك', 'success', 6000); if (!modalOpen()) refreshCurrentView(); } }
+      if (cfg.mode === 'review' && !modalOpen()) { const ord = state.inbox.filter(i => i.status === 'pending' && i.kind === 'tx' && i.serverId && !i.applied && !i.autoFail).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)); let n = 0; ord.forEach(i => { if (applyNow(i)) n++; }); if (n) { notifyUser('اتنفّذ ' + n + ' تسجيل من المسجّل — بانتظار المراجعة', 'success', 6000); if (!modalOpen()) refreshCurrentView(); } }
       if (cfg.mode === 'auto' && !modalOpen()) state.inbox.filter(i => i.status === 'pending' && i.kind === 'tx' && i.serverId && !i.autoFail && (Date.now() - new Date(i.createdAt).getTime()) >= cfg.editWindowMin * 60000).forEach(i => { if (autoApprove(i)) applied++; });
       if (applied) { notifyUser('تم اعتماد ' + applied + ' طلب من المسجّل تلقائيًا', 'success', 5000); if (!modalOpen()) refreshCurrentView(); }
       if (typeof v10TopRefresh === 'function') v10TopRefresh();
@@ -15875,7 +15938,7 @@ function v13TransferSave(e) {
       var E=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
       var list=(state.inbox||[]).filter(function(i){return i.status==='pending'}).sort(function(a,b){return new Date(b.createdAt)-new Date(a.createdAt)});
       var rows=list.slice(0,8).map(function(i){
-        var st=i.applied?'<span style="color:#b7791f;font-weight:700">منفّذ — بانتظار مراجعتك</span>':'<span style="color:#d9534f;font-weight:700">بانتظار موافقتك</span>';
+        var st=i.applied?'<span style="color:#b7791f;font-weight:700">منفّذ — بانتظار المراجعة</span>':'<span style="color:#d9534f;font-weight:700">بانتظار موافقتك</span>';
         var tm='';try{tm=new Date(i.createdAt).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){}
         var ok=i.applied?'تمام':'موافقة';
         return '<tr><td style="font-weight:700">'+E(i.summary||i.title)+'</td><td class="dx-mute">'+E(i.by)+'<div style="font-size:.72rem">'+E(tm)+'</div></td><td>'+st+'</td>'+
@@ -15975,6 +16038,53 @@ function v13TransferSave(e) {
   /* نحفظ الدالة الأصلية قبل أي استبدال لاستخدامها في تحديث فهرس البحث فقط */
   window.__v24OrigOpen=window.v18OpenSearch;
   var t=0,iv=setInterval(function(){t++;try{if(setup()||t>120)clearInterval(iv)}catch(e){clearInterval(iv)}},250);
+  }catch(e){}
+})();
+
+/* ===== V25: دليل التشغيل (صفحة داخل الإعدادات) ===== */
+;(function(){
+  try{
+  var sec=function(t,items){return '<details class="bg-white border border-stone-200 rounded-2xl overflow-hidden"><summary class="px-4 py-3 font-bold text-stone-800 cursor-pointer select-none">'+t+'</summary><div class="px-4 pb-4 pt-1 text-sm text-stone-700 leading-7"><ol class="list-decimal pe-5 space-y-1">'+items.map(function(i){return '<li>'+i+'</li>'}).join('')+'</ol></div></details>';};
+  var note=function(t){return '<div class="mt-2 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs leading-6">'+t+'</div>';};
+  V5_VIEWS['guide']=function(){
+    return '<div class="space-y-4 max-w-3xl"><div><h2 class="text-xl font-bold text-stone-900">دليل التشغيل</h2><p class="text-xs text-stone-500">خطوات العمل اليومي وإدارة النظام باختصار.</p></div>'+
+    sec('1) دورة العمل اليومي',[
+      'أضف العميل من <b>العملاء ← إضافة عميل</b>.',
+      'سجّل العقد من <b>العقود</b>: قيمة العقد وبنوده (يمكن استخدام قالب جاهز).',
+      'أنشئ <b>عملية موقع</b> مرتبطة بالعقد؛ تُقسَّم تلقائيًا إلى ثلاث مراحل.',
+      'سجّل مشتريات العملية من <b>فواتير المشتريات</b> واختر المورد وطريقة الدفع (نقدي من خزينة، أو آجل على المورد).',
+      'سجّل <b>التحصيلات</b> من العميل واختر الخزينة؛ توزَّع الدفعة تلقائيًا على العقود المستحقة.',
+      'سجّل مصروفات العملية (مصنعية، نقل، نثريات) من <b>المصروفات</b>.',
+      'عند التسليم ابدأ <b>فترة الضمان</b>، وعند انتهائها أنهِ العملية لتثبيت الربح النهائي.'
+    ])+note('الربح يُثبَّت عند إنهاء العملية فقط؛ أي رقم قبل ذلك هو <b>ربح تقديري</b>. المبالغ المسحوبة من الأرباح تُسجَّل كمسحوبات على العملية.')+
+    sec('2) النسخ الاحتياطي والاستعادة',[
+      'من <b>الإعدادات ← تصدير بيانات</b> أو من زر النسخة الاحتياطية في الشريط العلوي لتنزيل ملف JSON كامل.',
+      'احتفظ بالملف خارج الجهاز (Google Drive أو بريدك) وبشكل دوري.',
+      'للاستعادة: <b>الإعدادات ← استيراد بيانات</b> واختر الملف؛ يُطلب التأكيد وكلمة المرور قبل الاستبدال، ويُنزَّل نسخة من البيانات الحالية قبلها.'
+    ])+
+    sec('3) المستخدمون والصلاحيات',[
+      'أنشئ الحساب من لوحة إدارة الخدمة السحابية: <b>Authentication ← Users ← Add user</b> بالبريد وكلمة سر مؤقتة.',
+      'فعّل الحساب بالدور المطلوب (مسجّل / محاسب) حسب الخطوات المعتمدة للنظام.',
+      'من <b>الصلاحيات والمسميات</b> أنشئ مسمى وظيفيًا، وحدّد الصفحات المسموحة، ثم اربط الموظف به.',
+      'يُطلب من الموظف تغيير كلمة السر المؤقتة عند أول دخول.'
+    ])+
+    sec('4) نسيت كلمة السر',[
+      'من شاشة الدخول اضغط <b>نسيت كلمة السر؟</b> واكتب بريدك الإلكتروني.',
+      'افتح الرسالة الواردة (وراجع البريد غير الهام) واضغط على الرابط.',
+      'اكتب كلمة السر الجديدة مرتين ثم <b>حفظ ودخول</b>.'
+    ])+note('<b>إعداد لمرة واحدة (للمدير):</b> في لوحة الخدمة السحابية: <b>Authentication ← URL Configuration</b>، اجعل <b>Site URL</b> هو رابط الموقع الفعلي، وأضفه أيضًا في <b>Redirect URLs</b>. بدون ذلك لن يفتح رابط الاستعادة صفحة النظام.')+
+    sec('5) العمل من الموبايل',[
+      'افتح رابط النظام في المتصفح ثم اختر <b>إضافة إلى الشاشة الرئيسية</b> ليعمل كتطبيق.',
+      'الرجوع للصفحة السابقة يتم من زر الرجوع في المتصفح أو الهاتف.',
+      'البحث من الشريط العلوي: اكتب اسم عميل أو عملية أو صنف وستظهر النتائج مباشرة.'
+    ])+
+    sec('6) قواعد حفظ الأرقام',[
+      'كل معاملة تُنشئ قيدًا مزدوجًا متوازنًا تلقائيًا، وتعديلها أو حذفها يحدّث القيد دون تكرار الأثر.',
+      'لا تُعدّل الأرصدة يدويًا؛ صحّح المعاملة الأصلية بدلًا من ذلك.',
+      'راجع <b>مراجعة اتساق البيانات</b> في الإعدادات بعد أي عمليات إدخال كبيرة.'
+    ])+'</div>';
+  };
+  var n=0,iv=setInterval(function(){ try{ if(typeof v5AddNavButton==='function') v5AddNavButton('sub-system','guide','دليل التشغيل'); }catch(e){} if(document.getElementById('nav-guide')||++n>40) clearInterval(iv); },500);
   }catch(e){}
 })();
 
