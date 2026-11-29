@@ -15972,10 +15972,10 @@ function v13TransferSave(e) {
   /* زر الطابعة وقائمته */
   '#v24Pr{position:relative;display:inline-flex}'+
   '#v24PrBtn{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;border:none;cursor:pointer;padding:0}'+
-  '#v24PrMenu{display:none;position:absolute;top:calc(100% + 8px);left:0;min-width:210px;background:#fff;border:1px solid #e6e0d6;border-radius:14px;box-shadow:0 18px 40px -16px rgba(20,48,79,.5);padding:6px;z-index:80}'+
+  '#v24PrMenu{display:none;position:absolute;top:calc(100% + 8px);left:0;min-width:236px;background:#fff;border:1px solid #e6e0d6;border-radius:14px;box-shadow:0 18px 40px -16px rgba(20,48,79,.5);padding:6px;z-index:80}'+
   '#v24PrMenu.open{display:block}'+
   '#v24PrMenu button{display:flex;align-items:center;gap:8px;width:100%;text-align:start;padding:10px 12px;border:0;background:transparent;border-radius:10px;font-size:13px;font-weight:700;color:#1e3a5f;cursor:pointer}'+
-  '#v24PrMenu button:hover{background:#f3efe7}'+
+  '#v24PrMenu button:hover{background:#f3efe7}'+'#v24PrMenu button svg{flex-shrink:0;color:#1e3a5f}'+'#v24PrMenu hr{border:0;border-top:1px solid #eee8dd;margin:4px 6px}'+'#v22More,#v22Panel{display:none!important}'+'#v24PrBtn{gap:2px;width:auto;min-width:46px;padding:0 8px}'+'#v24PrBtn .ch{opacity:.7;margin-inline-start:1px}'+
   /* البحث داخل الشريط */
   '.hd-center{position:relative}'+
   '#v24Drop{display:none;position:absolute;top:calc(100% + 8px);right:0;left:0;max-height:62vh;overflow:auto;background:#fff;color:#1c1917;border:1px solid #e6e0d6;border-radius:14px;box-shadow:0 18px 40px -16px rgba(20,48,79,.5);z-index:80;text-align:start}'+
@@ -16001,11 +16001,19 @@ function v13TransferSave(e) {
     if($('v24Pr'))return true;
     /* 1) زر الطابعة على يسار الجرس */
     var w=document.createElement('span');w.id='v24Pr';
-    w.innerHTML='<button type="button" id="v24PrBtn" aria-label="طباعة / تقرير" title="طباعة / تقرير">'+PR+'</button><div id="v24PrMenu"><button type="button" data-a="p">🖨 طباعة الصفحة / حفظ PDF</button><button type="button" data-a="r">📄 تقرير المهندس (PDF)</button></div>';
+    var I=function(d){return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'};
+    w.innerHTML='<button type="button" id="v24PrBtn" aria-label="طباعة وأدوات" title="طباعة وأدوات">'+PR+'<svg class="ch" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div id="v24PrMenu">'+
+      '<button type="button" data-a="p">'+I('<path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/>')+'طباعة الصفحة / حفظ PDF</button>'+
+      '<button type="button" data-a="r">'+I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>')+'تقرير المهندس (PDF)</button><hr>'+
+      '<button type="button" data-a="x">'+I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>')+'تصدير الصفحة إلى Excel</button>'+
+      '<button type="button" data-a="b">'+I('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>')+'نسخة احتياطية الآن</button></div>';
     var bell=$('v10Bell'),bw=bell&&bell.parentNode&&bell.parentNode!==host?bell.parentNode:bell;
     if(bw&&bw.parentNode===host)bw.after(w);else host.appendChild(w);
     $('v24PrBtn').onclick=function(e){e.stopPropagation();var d=$('v24Drop');if(d)d.classList.remove('open');$('v24PrMenu').classList.toggle('open')};
-    $('v24PrMenu').onclick=function(e){var b=e.target.closest('button');if(!b)return;$('v24PrMenu').classList.remove('open');try{if(b.getAttribute('data-a')==='p')v18PrintPage();else v19Open()}catch(x){console.error(x)}};
+    $('v24PrMenu').onclick=function(e){var b=e.target.closest('button');if(!b)return;$('v24PrMenu').classList.remove('open');var a=b.getAttribute('data-a');try{
+      if(a==='p')v18PrintPage();else if(a==='r')v19Open();
+      else{var t=$(a==='x'?'v18HdXls':'v10TopBackup');if(t)t.click();}
+    }catch(x){console.error(x)}};
     /* 2) البحث داخل الشريط: نستبدل الحقل لإلغاء فتح النافذة */
     var ni=gi.cloneNode(true);ni.removeAttribute('onkeyup');ni.removeAttribute('onfocus');ni.value='';ni.setAttribute('autocomplete','off');ni.setAttribute('placeholder','بحث سريع في النظام...');
     gi.parentNode.replaceChild(ni,gi);
