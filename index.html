@@ -16096,6 +16096,130 @@ function v13TransferSave(e) {
   }catch(e){}
 })();
 
+// ============================================================
+// V26) ملاحق العقد + ميزانية المراحل (متوقع مقابل فعلي)
+// ============================================================
+(function () {
+  const E = s => escHtml(String(s == null ? '' : s));
+  const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+  const addSum = c => round2((c.addenda || []).reduce((s, a) => s + num(a.amount), 0));
+
+  // ---------- ملاحق العقد ----------
+  function addendaHTML(c) {
+    const L = c.addenda || [];
+    return `<div id="v26Add" class="border rounded-xl p-3 space-y-2"><div class="flex items-center justify-between"><b>ملاحق العقد (بنود إضافية)</b><span class="text-[11px] text-stone-500">القيمة الأصلية: ${formatMoney(c.baseValue != null ? c.baseValue : round2(num(c.value) - addSum(c)))} + الملاحق: ${formatMoney(addSum(c))}</span></div>
+    ${L.length ? `<table class="w-full text-xs"><thead><tr class="bg-stone-100"><th class="p-1 text-right">البند</th><th class="p-1">التاريخ</th><th class="p-1">المبلغ</th><th></th></tr></thead><tbody>${L.map(a => `<tr class="border-b"><td class="p-1">${E(a.title)}${a.notes ? `<div class="text-[10px] text-stone-500">${E(a.notes)}</div>` : ''}</td><td class="p-1 text-center">${E(a.date)}</td><td class="p-1 text-center font-bold">${formatMoney(a.amount)}</td><td class="p-1"><button type="button" onclick="v26DelAddendum('${c.id}','${a.id}')" class="text-rose-700 font-bold">حذف</button></td></tr>`).join('')}</tbody></table>` : '<p class="text-stone-400 text-xs">لا توجد ملاحق.</p>'}
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 items-end"><label class="text-[11px]">البند<input id="v26a_t" placeholder="مثال: زجاج إضافي" class="w-full p-2 border rounded-lg"></label><label class="text-[11px]">المبلغ<input id="v26a_a" type="number" step="any" class="w-full p-2 border rounded-lg"></label><label class="text-[11px]">التاريخ<input id="v26a_d" type="date" value="${new Date().toISOString().slice(0, 10)}" class="w-full p-2 border rounded-lg"></label><button type="button" onclick="v26AddAddendum('${c.id}')" class="px-3 py-2 bg-deep-blue text-white rounded-lg font-bold">＋ إضافة ملحق</button></div>
+    <input id="v26a_n" placeholder="ملاحظات (اختياري)" class="w-full p-2 border rounded-lg text-xs"></div>`;
+  }
+  function reopen(id) { try { closeModal(); } catch (e) { } window.openContractDetails(id); refreshCurrentView(); window.openContractDetails(id); }
+  function allocated(c) { return typeof collectionAllocatedToInvoice === 'function' ? collectionAllocatedToInvoice(c.id) : 0; }
+  window.v26AddAddendum = function (id) {
+    const c = state.contracts.find(x => x.id === id); if (!c) return;
+    const title = (document.getElementById('v26a_t').value || '').trim();
+    const amount = round2(num(document.getElementById('v26a_a').value));
+    const date = document.getElementById('v26a_d').value || new Date().toISOString().slice(0, 10);
+    const notes = (document.getElementById('v26a_n').value || '').trim();
+    if (!title) return failValidation('اكتب اسم البند.');
+    if (!amount) return failValidation('اكتب مبلغًا صحيحًا.');
+    if (num(c.value) + amount < allocated(c) - 0.004) return failValidation('هذا الخصم يجعل قيمة العقد أقل من التحصيلات الموزعة عليه.');
+    if (c.baseValue == null) c.baseValue = round2(num(c.value) - addSum(c));
+    if (!Array.isArray(c.addenda)) c.addenda = [];
+    c.addenda.push({ id: nextId('ADD'), title, amount, date, notes });
+    c.value = round2(num(c.value) + amount);
+    logAudit('ملحق عقد', `${c.id}: ${title} ${amount} EGP`);
+    saveState(); notifyUser('تمت إضافة الملحق وزادت قيمة العقد.', 'success');
+    reopen(id);
+  };
+  window.v26DelAddendum = function (id, aid) {
+    const c = state.contracts.find(x => x.id === id); if (!c) return;
+    const a = (c.addenda || []).find(x => x.id === aid); if (!a) return;
+    if (num(c.value) - num(a.amount) < allocated(c) - 0.004) return failValidation('لا يمكن الحذف: قيمة العقد ستصبح أقل من التحصيلات الموزعة عليه.');
+    if (!confirm('حذف الملحق «' + a.title + '» وإنقاص قيمة العقد بمبلغه؟')) return;
+    c.addenda = c.addenda.filter(x => x.id !== aid);
+    c.value = round2(num(c.value) - num(a.amount));
+    logAudit('حذف ملحق عقد', `${c.id}: ${a.title} ${a.amount} EGP`);
+    saveState(); notifyUser('تم حذف الملحق.', 'success');
+    reopen(id);
+  };
+  const oD = window.openContractDetails;
+  window.openContractDetails = function (id) {
+    oD.apply(this, arguments);
+    const c = state.contracts.find(x => x.id === id); if (!c) return;
+    const mc = document.getElementById('modalContainer'); if (!mc) return;
+    if (mc.querySelector('#v26Add')) return;
+    const btns = mc.querySelector('.action-edit'); const row = btns && btns.parentElement;
+    if (row) row.insertAdjacentHTML('beforebegin', addendaHTML(c));
+  };
+  const oS = window.saveEditContractForm;
+  window.saveEditContractForm = function (e, id) {
+    const r = oS.apply(this, arguments);
+    const c = state.contracts.find(x => x.id === id);
+    if (c && Array.isArray(c.addenda) && c.addenda.length) { const b = round2(num(c.value) - addSum(c)); if (c.baseValue !== b) { c.baseValue = b; saveState(); } }
+    return r;
+  };
+
+  // ---------- ميزانية المراحل ----------
+  const PK = ['phase1', 'phase2', 'phase3'];
+  function phaseRows(op) {
+    const c = state.contracts.find(x => x.id === op.contractId) || {};
+    const lb = c.laborByPhase || {}, tb = c.transportByPhase || {};
+    const ex = state.expenses.filter(e => e.operationId === op.id);
+    const act = (cat, pk) => round2(ex.filter(e => e.category === cat).reduce((s, e) => s + num((e.phaseAmounts || {})[pk]), 0));
+    const rows = PK.map((pk, i) => {
+      const le = num(lb[pk]), te = num(tb[pk]), la = act('Labor', pk), ta = act('Transportation', pk);
+      return { label: 'المرحلة ' + (i + 1), le, la, te, ta, exp: round2(le + te), actual: round2(la + ta), over: la > le + 0.004 && le > 0 || ta > te + 0.004 && te > 0 };
+    });
+    const unT = round2(ex.filter(e => e.category === 'Transportation' && !(e.phaseAmounts && Object.keys(e.phaseAmounts).length)).reduce((s, e) => s + num(e.amount), 0));
+    const unL = round2(ex.filter(e => e.category === 'Labor' && !(e.phaseAmounts && Object.keys(e.phaseAmounts).length)).reduce((s, e) => s + num(e.amount), 0));
+    return { rows, un: round2(unT + unL) };
+  }
+  function budgetCard(op) {
+    const { rows, un } = phaseRows(op);
+    const anyBudget = rows.some(r => r.exp > 0);
+    const T = rows.reduce((t, r) => { t.exp += r.exp; t.act += r.actual; return t; }, { exp: 0, act: 0 });
+    return `<div id="v26Bud" class="bg-white border border-stone-200 rounded-xl p-4 space-y-2"><div class="flex items-center justify-between gap-2 flex-wrap"><h4 class="font-bold text-stone-800">📐 ميزانية المراحل: المتوقع مقابل الفعلي</h4><button type="button" onclick="v26EditBudget('${op.id}')" class="px-3 py-1.5 bg-deep-blue text-white rounded-lg text-[11px] font-bold">تعديل الميزانية</button></div>
+    ${anyBudget ? '' : '<p class="text-[11px] text-stone-500">لم تُحدد ميزانية للمراحل بعد. اضغط «تعديل الميزانية» لتحديد مصنعية ونقل كل مرحلة.</p>'}
+    <div class="overflow-x-auto"><table class="w-full text-right"><thead><tr class="text-stone-500 border-b"><th class="py-1">المرحلة</th><th>مصنعية (متوقع/فعلي)</th><th>نقل (متوقع/فعلي)</th><th>الإجمالي المتوقع</th><th>الفعلي</th><th>الحالة</th></tr></thead><tbody>
+    ${rows.map(r => `<tr class="border-b border-stone-100"><td class="py-1 font-bold">${r.label}</td><td>${formatMoney(r.le)} / ${formatMoney(r.la)}</td><td>${formatMoney(r.te)} / ${formatMoney(r.ta)}</td><td>${formatMoney(r.exp)}</td><td>${formatMoney(r.actual)}</td><td>${r.over ? '<span class="px-2 py-0.5 rounded v5-soft-red font-bold">تجاوز الميزانية</span>' : (r.exp > 0 ? '<span class="text-emerald-700">ضمن الميزانية</span>' : '<span class="text-stone-400">—</span>')}</td></tr>`).join('')}
+    <tr class="font-black"><td class="py-1">الإجمالي</td><td colspan="2"></td><td>${formatMoney(T.exp)}</td><td>${formatMoney(T.act)}</td><td></td></tr></tbody></table></div>
+    ${un > 0 ? `<p class="text-[11px] text-amber-700">يوجد ${formatMoney(un)} من مصروفات المصنعية/النقل غير موزعة على مراحل، ولذلك لا تظهر في الجدول أعلاه.</p>` : ''}</div>`;
+  }
+  const oP = window.v5OperationCostPanelHTML;
+  window.v5OperationCostPanelHTML = function (op) {
+    const h = oP.apply(this, arguments);
+    const i = h.lastIndexOf('</div>');
+    return i < 0 ? h : h.slice(0, i) + budgetCard(op) + h.slice(i);
+  };
+  window.v26EditBudget = function (opId) {
+    const op = state.operations.find(o => o.id === opId); if (!op) return;
+    const c = state.contracts.find(x => x.id === op.contractId); if (!c) return;
+    const lb = c.laborByPhase || {}, tb = c.transportByPhase || {};
+    v5OpenSub('ميزانية المراحل', `<form onsubmit="v26SaveBudget(event,'${opId}')" class="space-y-3 text-xs">
+      <p class="text-stone-500">حدد ما تتوقع صرفه في كل مرحلة. المجموع يصبح مصنعية العقد ونقله المتوقعين.</p>
+      <table class="w-full"><thead><tr class="text-stone-500"><th class="text-right">المرحلة</th><th>مصنعية</th><th>نقل</th></tr></thead><tbody>
+      ${PK.map((pk, i) => `<tr><td class="py-1 font-bold">المرحلة ${i + 1}</td><td><input id="v26b_l${i}" type="number" step="any" min="0" value="${num(lb[pk])}" class="w-24 p-2 border rounded-lg"></td><td><input id="v26b_t${i}" type="number" step="any" min="0" value="${num(tb[pk])}" class="w-24 p-2 border rounded-lg"></td></tr>`).join('')}
+      </tbody></table><button class="w-full py-2 bg-deep-blue text-white rounded-xl font-bold">حفظ</button></form>`);
+  };
+  window.v26SaveBudget = function (e, opId) {
+    e.preventDefault();
+    const op = state.operations.find(o => o.id === opId); if (!op) return;
+    const c = state.contracts.find(x => x.id === op.contractId); if (!c) return;
+    const g = id => Math.max(0, round2(num(document.getElementById(id).value)));
+    const L = [0, 1, 2].map(i => g('v26b_l' + i)), T = [0, 1, 2].map(i => g('v26b_t' + i));
+    c.laborByPhase = { phase1: L[0], phase2: L[1], phase3: L[2] };
+    c.transportByPhase = { phase1: T[0], phase2: T[1], phase3: T[2] };
+    const sl = round2(L[0] + L[1] + L[2]), st = round2(T[0] + T[1] + T[2]);
+    if (sl > 0) c.laborCost = sl;
+    if (st > 0) c.transportCost = st;
+    logAudit('ميزانية المراحل', `${c.id}: مصنعية ${sl} / نقل ${st}`);
+    saveState(); v5CloseSub();
+    const p = document.getElementById('v5CostPanel');
+    if (p) p.outerHTML = window.v5OperationCostPanelHTML(op); else refreshCurrentView();
+    notifyUser('تم حفظ ميزانية المراحل.', 'success');
+  };
+})();
+
 ;(function(){try{if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});}catch(e){}})();
 </script>
 
