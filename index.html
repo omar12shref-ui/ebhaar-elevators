@@ -16294,6 +16294,52 @@ function v13TransferSave(e) {
   }, 500);
 })();
 
+// ============================================================
+// V30) قوائم اختيار العملية: عرض اسم العميل بجانب كود العملية
+// ============================================================
+(function () {
+  let busy = false;
+  function fixSelect(sel) {
+    if (!sel || !sel.options) return;
+    const ops = state.operations || []; if (!ops.length) return;
+    for (const o of sel.options) {
+      const v = String(o.value || ''); const id = v.indexOf('op:') === 0 ? v.slice(3) : v; if (!id) continue;
+      const op = ops.find(x => x.id === id); if (!op || !op.code) continue;
+      if (o.textContent.trim() !== String(op.code).trim()) continue;
+      const cu = (state.customers || []).find(c => c.id === op.customerId);
+      if (cu && cu.name) o.textContent = op.code + ' — ' + cu.name;
+    }
+  }
+  function scan(root) {
+    if (busy) return; busy = true;
+    try { (root.querySelectorAll ? root.querySelectorAll('select') : []).forEach(fixSelect); if (root.tagName === 'SELECT') fixSelect(root); } catch (e) { }
+    busy = false;
+  }
+  const start = () => {
+    const mo = new MutationObserver(ms => { if (busy) return; ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) scan(n); })); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    scan(document.body);
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+
+// ============================================================
+// V31) تنبيه في فاتورة الشراء: الشراء للمخزن، وتحديد العميل يتم عند البيع من المخزن
+// ============================================================
+(function () {
+  const put = () => {
+    try {
+      const h = document.getElementById('v10Rows'); if (!h || document.getElementById('v31Hint')) return;
+      if (typeof v11Mode === 'function' && v11Mode() !== 'completion') return;
+      const d = document.createElement('div'); d.id = 'v31Hint';
+      d.className = 'p-2.5 mb-2 bg-sky-50 border border-sky-200 rounded-xl text-[11px] text-sky-900';
+      d.innerHTML = 'الشراء يدخل <b>مخزون الشركة</b> دائمًا. لتحديد العميل: بعد الحفظ استخدم <b>«+ بيع من المخزن»</b> (في القائمة الجانبية تحت المشتريات والتجار) واختر العميل / العملية.';
+      h.parentElement.insertBefore(d, h);
+    } catch (e) { }
+  };
+  new MutationObserver(put).observe(document.body, { childList: true, subtree: true });
+})();
+
 ;(function(){try{if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});}catch(e){}})();
 </script>
 
