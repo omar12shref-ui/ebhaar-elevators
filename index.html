@@ -16273,6 +16273,27 @@ function v13TransferSave(e) {
   setTimeout(fix, 1500); setTimeout(fix, 4000);
 })();
 
+// ============================================================
+// V29) زر «+ بيع من المخزن» في القائمة الجانبية (تحت فواتير الشراء)
+// ============================================================
+(function () {
+  let n = 0;
+  const iv = setInterval(() => {
+    n++;
+    try {
+      const sub = document.getElementById('sub-purchases');
+      const src = sub && [...sub.querySelectorAll('button')].find(b => /openAddPurchaseModal/.test(b.getAttribute('onclick') || ''));
+      if (src && !document.getElementById('v29SaleBtn')) {
+        const b = src.cloneNode(true); b.id = 'v29SaleBtn'; b.setAttribute('onclick', "v11SaleOpen('')");
+        b.textContent = '+ بيع من المخزن'; src.insertAdjacentElement('afterend', b);
+        try { if (typeof v12ApplyRole === 'function') v12ApplyRole(); } catch (e) { }
+        clearInterval(iv);
+      }
+    } catch (e) { }
+    if (n > 40) clearInterval(iv);
+  }, 500);
+})();
+
 ;(function(){try{if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});}catch(e){}})();
 </script>
 
