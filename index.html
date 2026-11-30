@@ -16220,6 +16220,36 @@ function v13TransferSave(e) {
   };
 })();
 
+// ============================================================
+// V27) طلباتي: تصفية حسب الحالة (معتمد / مرفوض / قيد المراجعة) + عدّادات قابلة للضغط
+// ============================================================
+(function () {
+  const TABS = [['all', 'الكل'], ['pending', 'قيد المراجعة'], ['approved', 'معتمدة'], ['rejected', 'مرفوضة'], ['withdrawn', 'مسحوبة']];
+  window.v27Filter = function (f) { window.__v27f = f || 'all'; navigateTo('approvals'); };
+  const o = V5_VIEWS['approvals'];
+  V5_VIEWS['approvals'] = function () {
+    const f = window.__v27f || 'all';
+    const full = state.inbox || [];
+    let h;
+    if (f === 'all') h = o.apply(this, arguments);
+    else { state.inbox = full.filter(i => i.status === f); try { h = o.apply(this, arguments); } finally { state.inbox = full; } }
+    const who = (typeof v12IsAdmin === 'function' && v12IsAdmin()) ? null : v12Role().name;
+    const mine = who ? full.filter(i => true) : full;
+    const cnt = k => k === 'all' ? mine.length : mine.filter(i => i.status === k).length;
+    const bar = `<div id="v27Tabs" class="flex gap-2 flex-wrap">${TABS.map(([k, l]) => `<button type="button" onclick="v27Filter('${k}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${f === k ? 'bg-deep-blue text-white border-deep-blue' : 'bg-white text-stone-700 border-stone-300'}">${l} (${cnt(k)})</button>`).join('')}</div>`;
+    const m = h.indexOf('<div class="bg-white rounded-2xl border border-stone-200 p-3 text-xs">بانتظار');
+    return m > 0 ? h.slice(0, m) + bar + h.slice(m) : h;
+  };
+  const oD = renderDashboardHTML;
+  renderDashboardHTML = function () {
+    let h = oD.apply(this, arguments);
+    if (v12Role().role !== 'registrar') return h;
+    const map = [['bg-amber-50 border border-amber-200', 'pending'], ['bg-emerald-50 border border-emerald-200', 'approved'], ['bg-rose-50 border border-rose-200', 'rejected']];
+    map.forEach(([cls, k]) => { h = h.replace(`<div class="${cls} rounded-2xl p-4">`, `<div class="${cls} rounded-2xl p-4 cursor-pointer" role="button" onclick="v27Filter('${k}')">`); });
+    return h;
+  };
+})();
+
 ;(function(){try{if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});}catch(e){}})();
 </script>
 
