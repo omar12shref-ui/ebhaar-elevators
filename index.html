@@ -16250,6 +16250,29 @@ function v13TransferSave(e) {
   };
 })();
 
+// ============================================================
+// V28) قائمة المسجّل: إظهار روابط الصفحات المسموحة (المصروفات، التحصيلات، طلباتي...)
+// ============================================================
+(function () {
+  const fix = () => {
+    try {
+      if (v12Role().role !== 'registrar') return;
+      const ok = typeof v21NavOk === 'function' ? v21NavOk : null; if (!ok) return;
+      document.querySelectorAll('#mainSidebar [id^="sub-"] a[id^="nav-"]').forEach(a => { a.style.display = ok(a.id) ? '' : 'none'; });
+      document.querySelectorAll('#mainSidebar [id^="sub-"]').forEach(sub => {
+        const w = sub.parentElement; if (!w) return;
+        const any = [...sub.querySelectorAll('a,button')].some(b => b.style.display !== 'none');
+        w.style.display = any ? '' : 'none';
+      });
+    } catch (e) { }
+  };
+  const o = window.v12ApplyRole;
+  window.v12ApplyRole = function () { const r = o.apply(this, arguments); fix(); return r; };
+  const oa = window.v5AddNavButton;
+  if (typeof oa === 'function') window.v5AddNavButton = function () { const r = oa.apply(this, arguments); setTimeout(fix, 0); return r; };
+  setTimeout(fix, 1500); setTimeout(fix, 4000);
+})();
+
 ;(function(){try{if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});}catch(e){}})();
 </script>
 
