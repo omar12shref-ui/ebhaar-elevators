@@ -16340,6 +16340,60 @@ function v13TransferSave(e) {
   new MutationObserver(put).observe(document.body, { childList: true, subtree: true });
 })();
 
+// ============================================================
+// V32) تتبع الأصناف (سجل المنتج): من أي فاتورة اشتريته، ومن أي مورد، وفين راح
+// ============================================================
+(function () {
+  const E = s => escHtml(String(s == null ? '' : s));
+  const F = (window.__v32 = window.__v32 || { op: '', q: '' });
+  const prodName = id => ((state.products || []).find(p => p.id === id) || {}).name || id || '—';
+  const supName = id => ((state.suppliers || []).find(s => s.id === id) || {}).name || '—';
+  const opLabel = id => { const o = (state.operations || []).find(x => x.id === id); if (!o) return '—'; const c = (state.customers || []).find(x => x.id === o.customerId); return o.code + (c ? ' — ' + c.name : ''); };
+  function rows() {
+    const out = [];
+    const soldPur = new Set();
+    (state.salesInvoices || []).forEach(inv => {
+      (inv.lines || []).forEach(l => {
+        const s = l.surplusId ? (state.surplus || []).find(x => x.id === l.surplusId) : null;
+        const pid = l.purchaseId || (s && s.sourcePurchaseId) || '';
+        const p = pid ? (state.purchases || []).find(x => x.id === pid) : null;
+        if (pid) soldPur.add(pid);
+        out.push({ kind: 'sold', date: inv.date, opId: inv.operationId, prod: l.name || prodName(l.productId), productId: l.productId, qty: Number(l.qty || 0), ref: inv.id,
+          pDate: p ? p.date : (s ? s.dateAdded : ''), supplier: p ? supName(p.supplierId) : '—', pInv: p ? (p.invoiceId || p.id) : (s ? s.sourceInvoiceId : ''), unit: l.unitCost != null ? l.unitCost : (p ? p.unitCost : 0), place: s ? s.location : '' });
+      });
+    });
+    (state.purchases || []).forEach(p => {
+      if (!p.operationId || soldPur.has(p.id)) return;
+      if (p.destType && p.destType !== 'operation') return;
+      out.push({ kind: 'direct', date: p.date, opId: p.operationId, prod: prodName(p.productId), productId: p.productId, qty: Number(p.qty || 0), ref: '', pDate: p.date, supplier: supName(p.supplierId), pInv: p.invoiceId || p.id, unit: p.unitCost, place: '' });
+    });
+    (state.surplus || []).forEach(s => {
+      if (!(Number(s.qty) > 0) || s.status === 'used') return;
+      const p = s.sourcePurchaseId ? (state.purchases || []).find(x => x.id === s.sourcePurchaseId) : null;
+      out.push({ kind: 'stock', date: '', opId: '', prod: prodName(s.productId), productId: s.productId, qty: Number(s.qty), ref: '', pDate: p ? p.date : s.dateAdded, supplier: p ? supName(p.supplierId) : '—', pInv: p ? (p.invoiceId || p.id) : (s.sourceInvoiceId || ''), unit: s.originalCost, place: s.location || '' });
+    });
+    return out.sort((a, b) => String(b.date || b.pDate).localeCompare(String(a.date || a.pDate)));
+  }
+  const KL = { sold: ['مُباع / مُورَّد للعميل', 'bg-emerald-100 text-emerald-800'], direct: ['مشترى على العملية', 'bg-sky-100 text-sky-800'], stock: ['لا يزال في المخزن', 'bg-amber-100 text-amber-800'] };
+  function body() {
+    const q = (F.q || '').trim().toLowerCase();
+    const r = rows().filter(x => (!F.op || x.opId === F.op) && (!q || (x.prod + ' ' + x.supplier + ' ' + x.pInv + ' ' + x.ref).toLowerCase().includes(q)));
+    if (!r.length) return '<p class="p-6 text-center text-stone-400 text-xs">لا توجد نتائج.</p>';
+    return `<div class="overflow-x-auto"><table class="w-full text-right text-xs"><thead><tr class="bg-stone-100 text-stone-700 font-bold border-b"><th class="p-2">الصنف</th><th class="p-2">الحالة</th><th class="p-2">العميل / العملية</th><th class="p-2">الكمية</th><th class="p-2">تاريخ الشراء</th><th class="p-2">المورد</th><th class="p-2">فاتورة الشراء</th><th class="p-2">سعر الوحدة</th><th class="p-2">تاريخ البيع / التوريد</th><th class="p-2">فاتورة البيع</th><th class="p-2">مكان التخزين</th></tr></thead><tbody class="divide-y divide-stone-100">
+    ${r.map(x => `<tr class="align-top"><td class="p-2 font-bold">${E(x.prod)}</td><td class="p-2"><span class="px-2 py-0.5 rounded-lg font-bold ${KL[x.kind][1]}">${KL[x.kind][0]}</span></td><td class="p-2">${x.opId ? E(opLabel(x.opId)) : '—'}</td><td class="p-2">${E(x.qty)}</td><td class="p-2">${E(x.pDate || '—')}</td><td class="p-2">${E(x.supplier)}</td><td class="p-2">${E(x.pInv || '—')}</td><td class="p-2">${formatMoney(x.unit || 0)}</td><td class="p-2">${E(x.date || '—')}</td><td class="p-2">${E(x.ref || '—')}</td><td class="p-2">${E(x.place || '—')}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  window.v32Set = function (k, v) { F[k] = v; const b = document.getElementById('v32Body'); if (b) b.innerHTML = body(); };
+  V5_VIEWS['trace'] = function () {
+    const ops = (state.operations || []).map(o => `<option value="${E(o.id)}" ${F.op === o.id ? 'selected' : ''}>${E(opLabel(o.id))}</option>`).join('');
+    return `<div class="space-y-4"><div><h2 class="text-xl font-bold text-stone-900">تتبع الأصناف</h2><p class="text-xs text-stone-500">لكل صنف: متى اشتريته، من أي مورد وبأي فاتورة، وفي أي عملية / عميل استُخدم. اختر العميل أو اكتب اسم الصنف.</p></div>
+    <div class="bg-white rounded-2xl border border-stone-200 p-3 flex flex-wrap gap-2 items-end text-xs">
+      <label class="flex-1 min-w-[180px]"><span class="block font-bold mb-1">العميل / العملية</span><select onchange="v32Set('op',this.value)" class="w-full p-2.5 border border-stone-300 rounded-xl"><option value="">الكل</option>${ops}</select></label>
+      <label class="flex-1 min-w-[180px]"><span class="block font-bold mb-1">بحث (صنف / مورد / رقم فاتورة)</span><input value="${E(F.q)}" oninput="v32Set('q',this.value)" placeholder="مثال: هيكل معدني" class="w-full p-2.5 border border-stone-300 rounded-xl"></label></div>
+    <div id="v32Body" class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">${body()}</div></div>`;
+  };
+  let n = 0; const iv = setInterval(() => { n++; try { if (typeof v5AddNavButton === 'function') { v5AddNavButton('sub-surplus', 'trace', 'تتبع الأصناف (سجل المنتج)'); clearInterval(iv); } } catch (e) { } if (n > 40) clearInterval(iv); }, 400);
+})();
+
 ;(function(){try{if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});}catch(e){}})();
 </script>
 
